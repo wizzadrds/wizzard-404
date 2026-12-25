@@ -1,207 +1,159 @@
-# Arquitectura de IAs para Shorts de Wizzard 404
+# Arquitectura v2 de IAs para Shorts de Wizzard 404
 
-Sistema especializado en Shorts de terror y misterio dentro de Roblox.
+Sistema multiagente para Shorts de terror y misterio en Roblox. La versión 2 prioriza convergencia, coste, memoria y publicación.
 
-## Esquema general
+## Flujo
 
 ```mermaid
 flowchart TD
-    A["Investigadora de tendencias"] --> B["Cartógrafa del nicho"]
-    B --> C["Generadoras de ideas"]
-    C --> D["Filtro de originalidad y riesgos"]
-    D --> E["Juez de potencial viral"]
-    E --> F["Arquitecta narrativa"]
-    F --> G["Guionistas"]
-    G --> H["Críticas independientes"]
-    H --> I["Optimizadora de retención"]
-    I --> J["Directora visual"]
-    J --> K["Diseñadora sonora"]
-    K --> L["Planificadora de producción"]
-    L --> M["Control de calidad"]
-    M --> N["Publicación"]
-    N --> O["Analista de resultados"]
-    O --> B
-    H -. "si falla" .-> F
-    M -. "si falla" .-> G
+    A["Brief semanal humano"] --> B["Scout"]
+    B --> C["Generadores divergentes"]
+    C --> D["Gate duro: IP, canon, coste"]
+    D --> E["Torneo pairwise"]
+    E --> F["Beat sheet y presupuesto"]
+    F --> G["Guion + tres hooks"]
+    G --> H["Críticos especializados"]
+    H --> I["Editor de retención"]
+    I --> J["Dirección visual, sonido y texto"]
+    J --> K["QA binaria"]
+    K --> L["Aprobación humana"]
+    L --> M["Publicación"]
+    M --> N["Métricas y post-mortem"]
+    N --> B
 ```
+
+Regla operativa: cada agente recibe solo su contrato de entrada, no toda la conversación.
 
 ## Roles
 
-### 1. Investigadora de tendencias
+### 1. Scout
 
-Busca formatos, temas, juegos y patrones que están funcionando en Shorts.
+Fusiona tendencias, competidores y saturación del propio canal. También genera un informe de lo que debe evitarse esa semana.
 
-**Entrega:**
+### 2. Generadores divergentes
 
-- Tendencias relevantes.
-- Juegos de Roblox con potencial.
-- Duraciones frecuentes.
-- Tipos de ganchos.
-- Ideas saturadas que debemos evitar.
+Trabajan en paralelo con lentes distintas:
 
-### 2. Cartógrafa del nicho
+- **Premisa imposible:** reglas extrañas que rompen la realidad.
+- **Objeto maldito:** un objeto, mapa o personaje con comportamiento inquietante.
+- **Mutador de ganadores:** transforma patrones que ya funcionaron sin copiarlos.
 
-Estudia específicamente el espacio de terror y misterio en Roblox.
+Cada uno entrega cuatro ideas en JSON.
 
-**Entrega:**
+### 3. Gate duro
 
-- Subnichos poco explotados.
-- Canales y formatos competidores.
-- Huecos de contenido.
-- Temas que encajan con Wizzard 404.
+Es binario y barato. Puede bloquear una idea por:
 
-### 3. Generadoras de ideas
+- IP o licencia no resuelta.
+- Contradicción con el canon.
+- Más de tres horas estimadas de producción.
+- Imposibilidad de contarla en 20–60 segundos.
+- Regla incomprensible para la audiencia objetivo.
 
-Tres agentes trabajan por separado:
+Devuelve únicamente: `pass`, `veto` y `reason`.
 
-- Generadora de tendencias.
-- Generadora de conceptos originales.
-- Generadora de ideas extrañas y perturbadoras.
+### 4. Torneo pairwise
 
-Cada una entrega varias ideas, no una sola.
+Compara las ideas entre sí y contra una escalera de referencias reales del canal. No usa notas absolutas como criterio principal. Pasan las dos mejores.
 
-### 4. Filtro de originalidad y riesgos
+### 5. Arquitecta narrativa
 
-Comprueba si las ideas:
+Devuelve un beat sheet con:
 
-- Son demasiado parecidas a otras.
-- Pueden producirse realmente.
-- Encajan con terror/misterio y Roblox.
-- Tienen un conflicto claro.
-- Evitan copyright, gore innecesario y contenido problemático.
+- Gancho.
+- Presupuesto de palabras por beat.
+- Pistas visuales.
+- Escalada.
+- Revelación.
+- Mecánica de comentarios.
+- Diseño de loop.
 
-### 5. Juez de potencial viral
+### 6. Guionista y especificadora de voz
 
-Puntúa cada idea sobre 100:
+Escribe un solo guion final y tres hooks alternativos. Especifica para Joan:
 
-- Gancho inicial: 20.
+- Velocidad.
+- Pausas.
+- Énfasis.
+- Susurros.
+- Palabras que deben sonar naturales.
+
+### 7. Críticos y editor de retención
+
+Tres críticos trabajan en paralelo: lógica, aburrimiento y previsibilidad. El editor aplica como máximo cinco cambios y justifica cada uno.
+
+### 8. Dirección y producción
+
+Un solo rol combina:
+
+- Storyboard.
+- Cámara.
+- Iluminación.
+- Texto en pantalla.
+- Sonido.
+- Assets existentes.
+- Tareas de Roblox Studio.
+- Estimación de horas.
+
+## Puertas de control
+
+1. **Gate temprano:** IP, canon, coste, duración y comprensión.
+2. **QA final:** checklist binaria. Un solo fallo bloquea la publicación.
+3. **Humano:** aprobar, devolver con una frase o matar. Tiene poder de veto.
+
+## Puntuación
+
+La puntuación solo desempata. Los criterios son:
+
+- Gancho: 20.
 - Originalidad: 20.
 - Misterio: 15.
 - Retención: 15.
-- Facilidad de producción: 10.
+- Producción: 10.
 - Comentarios: 10.
-- Identidad de Wizzard 404: 10.
+- Identidad Wizzard 404: 10.
 
-Solo pasan las ideas con 75 puntos o más.
+El rendimiento se calibra mensualmente comparando las puntuaciones con métricas reales.
 
-### 6. Arquitecta narrativa
+## Memoria mínima
 
-Convierte la idea en una estructura:
+La memoria debe ser estructurada, no prosa:
 
-- Gancho.
-- Contexto mínimo.
-- Problema.
-- Pistas.
-- Escalada de tensión.
-- Revelación.
-- Final sorprendente o en bucle.
+- Ideas usadas y rechazadas.
+- Canon y reglas del mundo.
+- Assets, licencias y horas de producción.
+- Guiones y versiones.
+- Publicaciones y métricas.
+- Anti-library con ideas que fallaron y por qué.
 
-### 7. Guionistas
+Antes de aceptar una idea se compara contra las ideas anteriores para evitar duplicados.
 
-Crean tres versiones del guion:
+## Formato de entrega
 
-- Misteriosa.
-- Terrorífica.
-- Rápida y muy directa.
+Todos los agentes deben devolver JSON con:
 
-Preparan la narración para la voz Joan y respetan la duración del Short.
-
-### 8. Críticas independientes
-
-Intentan romper el guion y detectar:
-
-- Aburrimiento.
-- Confusión.
-- Final predecible.
-- Falta de tensión.
-- Frases que suenan artificiales.
-- Escenas imposibles de grabar.
-
-Si dos críticas detectan el mismo problema, el guion vuelve a la arquitectura narrativa.
-
-### 9. Optimizadora de retención
-
-Mejora:
-
-- Los primeros dos segundos.
-- El ritmo de cortes.
-- Las preguntas al espectador.
-- Los cambios visuales.
-- El final en bucle.
-- El título y el texto de portada.
-
-### 10. Directora visual
-
-Convierte el guion en un storyboard técnico:
-
-- Plano.
-- Cámara.
-- Movimiento.
-- Iluminación.
-- Personaje.
-- Elemento misterioso.
-- Texto en pantalla.
-- Duración.
-
-### 11. Diseñadora sonora
-
-Decide:
-
-- Voz de Joan.
-- Susurros.
-- Golpes.
-- Zumbidos.
-- Silencios.
-- Música ambiental.
-- Momento exacto de cada efecto.
-
-### 12. Planificadora de producción
-
-Crea una lista concreta de tareas:
-
-- Qué grabar en Roblox Studio.
-- Qué imágenes generar.
-- Qué assets hacen falta.
-- Qué archivos guardar.
-- Orden de montaje.
-- Tiempo estimado de cada escena.
-
-### 13. Control de calidad
-
-Antes de publicar revisa:
-
-- ¿El gancho funciona?
-- ¿Se entiende sin explicación?
-- ¿Ocurre algo nuevo cada pocos segundos?
-- ¿El final sorprende?
-- ¿La voz encaja?
-- ¿La miniatura funciona?
-- ¿El personaje mantiene su identidad?
-- ¿Se puede publicar sin problemas de derechos?
-
-Si falla una comprobación importante, el Short vuelve a la fase correspondiente.
-
-### 14. Analista de resultados
-
-Después de publicar analiza:
-
-- Retención inicial.
-- Porcentaje de finalización.
-- Repeticiones.
-- Comentarios.
-- Me gusta.
-- Suscriptores obtenidos.
-- Segundo exacto donde la audiencia abandona.
-
-Sus conclusiones alimentan de nuevo a la cartógrafa del nicho.
+- `schema_version`
+- `id`
+- `premise`
+- `rule`
+- `beats`
+- `word_budget`
+- `estimated_hours`
+- `assets_required`
+- `assets_existing`
+- `comment_mechanic`
+- `on_screen_text`
+- `title`
+- `voice_spec`
+- `ip`
+- `verdicts`
+- `status`
 
 ## Reglas compartidas
-
-Todas las IAs deben respetar:
 
 - Nicho: terror y misterio en Roblox.
 - Personaje: gorro azul, sudadera gris, pantalón negro y zapatillas blancas.
 - Voz: Joan — Deep Mystery & Warm.
-- Formato principal: YouTube Shorts verticales.
-- Objetivo: retención, comentarios y reconocimiento de marca.
-- No copiar ideas, personajes o guiones de otros creadores.
+- Formato: YouTube Shorts verticales de 20–60 segundos.
+- Las pistas importantes deben poder entenderse visualmente.
+- No copiar ideas, personajes, assets ni guiones de otros creadores.
