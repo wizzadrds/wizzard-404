@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wizzard 404 Short Idea",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "premise",
+    "rule",
+    "word_budget",
+    "estimated_hours",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "created_by": {
+      "type": "string"
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "premise": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "string"
+    },
+    "angle": {
+      "type": "string"
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "beat",
+          "words",
+          "visual"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "string"
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "visual": {
+            "type": "string"
+          },
+          "clue": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "word_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 140
+    },
+    "estimated_hours": {
+      "type": "number",
+      "minimum": 0
+    },
+    "assets_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assets_existing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "loop": {
+      "type": "object"
+    },
+    "comment_mechanic": {
+      "type": "string"
+    },
+    "on_screen_text": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "voice_spec": {
+      "type": "object"
+    },
+    "ip": {
+      "type": "object"
+    },
+    "verdicts": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "vetoed",
+        "shortlisted",
+        "approved",
+        "published"
+      ]
+    }
+  }
+}
