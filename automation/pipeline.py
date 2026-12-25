@@ -29,20 +29,24 @@ class LLMClient:
     base_url: str
     api_key: str
     model: str
+    provider: str = "ollama"
 
     def ask(self, system: str, user: str) -> str:
-        url = self.base_url.rstrip("/") + "/chat/completions"
-        payload = {"model": self.model, "temperature": 0.8, "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ]}
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        if self.provider == "ollama":
+            url = self.base_url.rstrip("/") + "/api/chat"
+            payload = {"model": self.model, "stream": False, "messages": messages,
+                       "options": {"temperature": 0.8}}
+        else:
+            url = self.base_url.rstrip("/") + "/chat/completions"
+            payload = {"model": self.model, "temperature": 0.8, "messages": messages}
         request = Request(url, data=json.dumps(payload).encode(), method="POST", headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.api_key}",
         })
         with urlopen(request, timeout=120) as response:
             data = json.loads(response.read().decode())
-        return data["choices"][0]["message"]["content"]
+        return data["message"]["content"] if self.provider == "ollama" else data["choices"][0]["message"]["content"]
 
 
 class Memory:
@@ -161,7 +165,10 @@ def main():
     args = parser.parse_args()
     brief = json.loads(Path(args.brief).read_text())
     client = None if args.dry_run else LLMClient(
-        os.environ["LLM_BASE_URL"], os.environ["LLM_API_KEY"], os.environ["LLM_MODEL"])
+        os.environ.get("LLM_BASE_URL", "http://localhost:11434"),
+        os.environ.get("LLM_API_KEY", "ollama"),
+        os.environ.get("LLM_MODEL", "llama3.2:3b"),
+        os.environ.get("LLM_PROVIDER", "ollama"))
     print(run_pipeline(brief, client, args.dry_run))
 
 
