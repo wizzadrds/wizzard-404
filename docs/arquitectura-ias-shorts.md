@@ -1,12 +1,24 @@
 # Arquitectura v2 de IAs para Shorts de Wizzard 404
 
-Sistema multiagente para Shorts de terror y misterio en Roblox. La versión 2 prioriza convergencia, coste, memoria y publicación.
+Sistema multiagente para Shorts de monstruos y misterio en Roblox. La versión 2 prioriza convergencia, coste, memoria y publicación.
+
+## Dirección creativa
+
+El núcleo del canal son los **monstruos y criaturas**. Cada Short debe presentar una criatura con:
+
+- Diseño visual reconocible.
+- Regla o comportamiento propio.
+- Misterio que el espectador pueda investigar.
+- Pista visual escondida.
+- Final sorprendente o en bucle.
+
+La combinación distintiva será: **cosas típicas del pueblo, rumores locales y leyendas cotidianas convertidas en monstruos de Roblox**. No se copiará una leyenda concreta sin transformarla; se usará como punto de partida para crear una criatura original.
 
 ## Flujo
 
 ```mermaid
 flowchart TD
-    A["Brief semanal humano"] --> B["Scout"]
+    A["Brief: monstruo + elemento del pueblo"] --> B["Scout"]
     B --> C["Generadores divergentes"]
     C --> D["Gate duro: IP, canon, coste"]
     D --> E["Torneo pairwise"]
@@ -28,14 +40,15 @@ Regla operativa: cada agente recibe solo su contrato de entrada, no toda la conv
 
 ### 1. Scout
 
-Fusiona tendencias, competidores y saturación del propio canal. También genera un informe de lo que debe evitarse esa semana.
+Fusiona tendencias, competidores, saturación del canal y referencias culturales del pueblo. No convierte una costumbre real en una afirmación factual: la trata como inspiración creativa.
 
 ### 2. Generadores divergentes
 
 Trabajan en paralelo con lentes distintas:
 
-- **Premisa imposible:** reglas extrañas que rompen la realidad.
-- **Objeto maldito:** un objeto, mapa o personaje con comportamiento inquietante.
+- **Monstruo del pueblo:** transforma un lugar, objeto, rumor o costumbre local en criatura.
+- **Premisa imposible:** crea una regla monstruosa que rompe la realidad.
+- **Objeto maldito:** parte de un objeto cotidiano y lo convierte en amenaza.
 - **Mutador de ganadores:** transforma patrones que ya funcionaron sin copiarlos.
 
 Cada uno entrega cuatro ideas en JSON.
@@ -45,10 +58,12 @@ Cada uno entrega cuatro ideas en JSON.
 Es binario y barato. Puede bloquear una idea por:
 
 - IP o licencia no resuelta.
+- Copia demasiado cercana de una leyenda, juego o creador.
 - Contradicción con el canon.
 - Más de tres horas estimadas de producción.
 - Imposibilidad de contarla en 20–60 segundos.
 - Regla incomprensible para la audiencia objetivo.
+- Uso de personas o lugares reales de forma dañina o identificable sin necesidad.
 
 Devuelve únicamente: `pass`, `veto` y `reason`.
 
@@ -60,7 +75,8 @@ Compara las ideas entre sí y contra una escalera de referencias reales del cana
 
 Devuelve un beat sheet con:
 
-- Gancho.
+- Gancho del monstruo.
+- Regla de la criatura.
 - Presupuesto de palabras por beat.
 - Pistas visuales.
 - Escalada.
@@ -70,90 +86,28 @@ Devuelve un beat sheet con:
 
 ### 6. Guionista y especificadora de voz
 
-Escribe un solo guion final y tres hooks alternativos. Especifica para Joan:
-
-- Velocidad.
-- Pausas.
-- Énfasis.
-- Susurros.
-- Palabras que deben sonar naturales.
+Escribe un solo guion final y tres hooks alternativos. Especifica para Joan velocidad, pausas, énfasis y susurros.
 
 ### 7. Críticos y editor de retención
 
-Tres críticos trabajan en paralelo: lógica, aburrimiento y previsibilidad. El editor aplica como máximo cinco cambios y justifica cada uno.
+Tres críticos trabajan en paralelo: lógica del monstruo, aburrimiento y previsibilidad. El editor aplica como máximo cinco cambios y justifica cada uno.
 
 ### 8. Dirección y producción
 
-Un solo rol combina:
-
-- Storyboard.
-- Cámara.
-- Iluminación.
-- Texto en pantalla.
-- Sonido.
-- Assets existentes.
-- Tareas de Roblox Studio.
-- Estimación de horas.
+Combina storyboard, cámara, iluminación, texto, sonido, assets, tareas de Roblox Studio y estimación de horas.
 
 ## Puertas de control
 
-1. **Gate temprano:** IP, canon, coste, duración y comprensión.
+1. **Gate temprano:** IP, canon, coste, duración, comprensión y tratamiento responsable de referencias locales.
 2. **QA final:** checklist binaria. Un solo fallo bloquea la publicación.
 3. **Humano:** aprobar, devolver con una frase o matar. Tiene poder de veto.
 
-## Puntuación
-
-La puntuación solo desempata. Los criterios son:
-
-- Gancho: 20.
-- Originalidad: 20.
-- Misterio: 15.
-- Retención: 15.
-- Producción: 10.
-- Comentarios: 10.
-- Identidad Wizzard 404: 10.
-
-El rendimiento se calibra mensualmente comparando las puntuaciones con métricas reales.
-
-## Memoria mínima
-
-La memoria debe ser estructurada, no prosa:
-
-- Ideas usadas y rechazadas.
-- Canon y reglas del mundo.
-- Assets, licencias y horas de producción.
-- Guiones y versiones.
-- Publicaciones y métricas.
-- Anti-library con ideas que fallaron y por qué.
-
-Antes de aceptar una idea se compara contra las ideas anteriores para evitar duplicados.
-
-## Formato de entrega
-
-Todos los agentes deben devolver JSON con:
-
-- `schema_version`
-- `id`
-- `premise`
-- `rule`
-- `beats`
-- `word_budget`
-- `estimated_hours`
-- `assets_required`
-- `assets_existing`
-- `comment_mechanic`
-- `on_screen_text`
-- `title`
-- `voice_spec`
-- `ip`
-- `verdicts`
-- `status`
-
 ## Reglas compartidas
 
-- Nicho: terror y misterio en Roblox.
+- Nicho: monstruos y misterio en Roblox.
+- El monstruo debe tener una regla propia y una pista visual.
+- El pueblo sirve como inspiración, no como copia literal.
 - Personaje: gorro azul, sudadera gris, pantalón negro y zapatillas blancas.
 - Voz: Joan — Deep Mystery & Warm.
 - Formato: YouTube Shorts verticales de 20–60 segundos.
-- Las pistas importantes deben poder entenderse visualmente.
 - No copiar ideas, personajes, assets ni guiones de otros creadores.
