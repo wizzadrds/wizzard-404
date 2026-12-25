@@ -29,7 +29,7 @@ class LLMClient:
     base_url: str
     api_key: str
     model: str
-    provider: str = "ollama"
+    provider: str = "openai"
 
     def ask(self, system: str, user: str) -> str:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -165,10 +165,10 @@ def main():
     args = parser.parse_args()
     brief = json.loads(Path(args.brief).read_text())
     client = None if args.dry_run else LLMClient(
-        os.environ.get("LLM_BASE_URL", "http://localhost:11434"),
-        os.environ.get("LLM_API_KEY", "ollama"),
-        os.environ.get("LLM_MODEL", "llama3.2:3b"),
-        os.environ.get("LLM_PROVIDER", "ollama"))
+        os.environ.get("LLM_BASE_URL", "https://api.venice.ai/api/v1"),
+        os.environ.get("LLM_API_KEY", os.environ.get("VENICE_API_KEY", "")),
+        os.environ.get("LLM_MODEL", "default"),
+        os.environ.get("LLM_PROVIDER", "openai"))
     print(run_pipeline(brief, client, args.dry_run))
 
 
