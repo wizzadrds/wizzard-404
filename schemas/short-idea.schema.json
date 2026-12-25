@@ -1,12 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Wizzard 404 Short Idea",
+  "title": "Wizzard 404 Monster Short",
   "type": "object",
   "required": [
     "schema_version",
     "id",
-    "premise",
+    "origin_mundane",
+    "family",
+    "frame_1",
+    "signal",
     "rule",
+    "cost",
+    "exception",
+    "break_second",
+    "resolution_without_narration",
+    "loop",
     "word_budget",
     "estimated_hours",
     "status"
@@ -18,20 +26,111 @@
     "id": {
       "type": "string"
     },
-    "created_by": {
+    "origin_mundane": {
       "type": "string"
     },
-    "prompt_version": {
+    "origin_region": {
       "type": "string"
     },
-    "premise": {
+    "family": {
+      "enum": [
+        "reciprocidad",
+        "conteo",
+        "hora",
+        "nombre",
+        "umbral",
+        "imitacion",
+        "silencio"
+      ]
+    },
+    "frame_1": {
       "type": "string"
+    },
+    "signal": {
+      "type": "object",
+      "required": [
+        "description",
+        "second"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "second": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
     },
     "rule": {
       "type": "string"
     },
-    "angle": {
+    "cost": {
       "type": "string"
+    },
+    "exception": {
+      "type": "object",
+      "required": [
+        "object",
+        "effect"
+      ],
+      "properties": {
+        "object": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string"
+        }
+      }
+    },
+    "neighbor_line": {
+      "type": "string"
+    },
+    "break_second": {
+      "type": "number",
+      "minimum": 0
+    },
+    "resolution_without_narration": {
+      "type": "string"
+    },
+    "loop": {
+      "type": "object",
+      "required": [
+        "identical_framing",
+        "changed_detail"
+      ],
+      "properties": {
+        "identical_framing": {
+          "type": "boolean"
+        },
+        "changed_detail": {
+          "type": "string"
+        }
+      }
+    },
+    "visual_clues": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "contradiction",
+              "hidden",
+              "loop"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "second": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
     },
     "beats": {
       "type": "array",
@@ -56,9 +155,6 @@
           },
           "visual": {
             "type": "string"
-          },
-          "clue": {
-            "type": "string"
           }
         }
       }
@@ -66,11 +162,12 @@
     "word_budget": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 140
+      "maximum": 110
     },
     "estimated_hours": {
       "type": "number",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 3
     },
     "assets_required": {
       "type": "array",
@@ -84,14 +181,12 @@
         "type": "string"
       }
     },
-    "loop": {
-      "type": "object"
-    },
     "comment_mechanic": {
       "type": "string"
     },
     "on_screen_text": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 80
     },
     "title": {
       "type": "string"
