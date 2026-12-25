@@ -8,7 +8,20 @@ Este MVP ejecuta el pipeline de Shorts y guarda la memoria en SQLite.
 python automation/pipeline.py --brief automation/brief.example.json --dry-run
 ```
 
-## Opción gratuita recomendada: Ollama
+## Opción recomendada: Venice API
+
+Venice usa una API compatible con OpenAI. Tiene un nivel gratuito con límites, por lo que no se debe asumir que es ilimitado.
+
+Configura la clave sin escribirla en GitHub:
+
+```bash
+export VENICE_API_KEY="tu_clave_local"
+export LLM_BASE_URL="https://api.venice.ai/api/v1"
+export LLM_MODEL="default"
+python automation/pipeline.py --brief automation/brief.example.json
+```
+
+## Alternativa local gratuita: Ollama
 
 Instala Ollama y descarga un modelo local. No necesitas API key ni pagar por cada llamada:
 
@@ -18,7 +31,7 @@ ollama serve
 python automation/pipeline.py --brief automation/brief.example.json
 ```
 
-El programa usa por defecto `http://localhost:11434`, el modelo `llama3.2:3b` y el proveedor `ollama`.
+Para usar Ollama, configura `LLM_PROVIDER=ollama`, `LLM_BASE_URL=http://localhost:11434` y `LLM_MODEL=llama3.2:3b`.
 
 ## Proveedor compatible opcional
 
