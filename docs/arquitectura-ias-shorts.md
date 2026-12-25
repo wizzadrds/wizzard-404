@@ -1,113 +1,123 @@
-# Arquitectura v2 de IAs para Shorts de Wizzard 404
+# Arquitectura v3 de IAs para Shorts de Wizzard 404
 
-Sistema multiagente para Shorts de monstruos y misterio en Roblox. La versión 2 prioriza convergencia, coste, memoria y publicación.
+Sistema multiagente para Shorts de monstruos y misterio en Roblox. La v3 prioriza identidad, variedad, coste, publicación y aprendizaje.
 
-## Dirección creativa
+## Fórmula creativa
 
-El núcleo del canal son los **monstruos y criaturas**. Cada Short debe presentar una criatura con:
+**Objeto cotidiano + costumbre del pueblo + regla rompible + cuerpo de Roblox.**
 
-- Diseño visual reconocible.
-- Regla o comportamiento propio.
-- Misterio que el espectador pueda investigar.
-- Pista visual escondida.
-- Final sorprendente o en bucle.
+El folclore local es inspiración, no una leyenda que se cuenta literalmente. Cada monstruo debe ser comprensible aunque el espectador no conozca el pueblo.
 
-La combinación distintiva será: **cosas típicas del pueblo, rumores locales y leyendas cotidianas convertidas en monstruos de Roblox**. No se copiará una leyenda concreta sin transformarla; se usará como punto de partida para crear una criatura original.
-
-## Flujo
+## Flujo v3
 
 ```mermaid
 flowchart TD
-    A["Brief: monstruo + elemento del pueblo"] --> B["Scout"]
+    A["Humano: brief semanal"] --> B["Guardián de canon"]
     B --> C["Generadores divergentes"]
-    C --> D["Gate duro: IP, canon, coste"]
-    D --> E["Torneo pairwise"]
-    E --> F["Beat sheet y presupuesto"]
-    F --> G["Guion + tres hooks"]
-    G --> H["Críticos especializados"]
-    H --> I["Editor de retención"]
-    I --> J["Dirección visual, sonido y texto"]
-    J --> K["QA binaria"]
-    K --> L["Aprobación humana"]
-    L --> M["Publicación"]
-    M --> N["Métricas y post-mortem"]
-    N --> B
+    C --> D["Tier 0: triaje barato"]
+    D --> E["Gate duro"]
+    E --> F["Tier 1: duelos contra 3 anclas"]
+    F --> G["Tier 2: beat sheet + guion"]
+    G --> H["Crítico triple + editor"]
+    H --> I["Storyboard + sonido + publicador"]
+    I --> J["QA binaria"]
+    J --> K["Humano: aprobar / devolver / matar"]
+    K --> L["Publicar"]
+    L --> M["Métricas y post-mortem"]
+    M --> B
 ```
 
-Regla operativa: cada agente recibe solo su contrato de entrada, no toda la conversación.
+Ningún agente lee la conversación completa. Cada uno recibe solo su contrato de entrada.
 
-## Roles
+## Siete roles
 
-### 1. Scout
+### 1. Guardián de canon
 
-Fusiona tendencias, competidores, saturación del canal y referencias culturales del pueblo. No convierte una costumbre real en una afirmación factual: la trata como inspiración creativa.
+Posee y actualiza las reglas del mundo. Puede bloquear una idea y escribir la lista de prohibiciones del episodio.
 
-### 2. Generadores divergentes
+### 2. Scout
 
-Trabajan en paralelo con lentes distintas:
+Investiga tendencias, competencia, saturación propia y referencias culturales. Devuelve un informe breve y una lista de cosas que no usar.
 
-- **Monstruo del pueblo:** transforma un lugar, objeto, rumor o costumbre local en criatura.
-- **Premisa imposible:** crea una regla monstruosa que rompe la realidad.
-- **Objeto maldito:** parte de un objeto cotidiano y lo convierte en amenaza.
-- **Mutador de ganadores:** transforma patrones que ya funcionaron sin copiarlos.
+### 3. Generadores divergentes
 
-Cada uno entrega cuatro ideas en JSON.
+Trabajan en paralelo:
 
-### 3. Gate duro
+- **Costumbre rota:** objeto universal + costumbre social + consecuencia monstruosa.
+- **Costumbre muda:** una señal visual o sonora cotidiana que nadie explica.
+- **Mutador:** transforma patrones ganadores sin copiar premisas, criaturas ni guiones.
 
-Es binario y barato. Puede bloquear una idea por:
+Cada uno devuelve cuatro candidatos JSON. El mutador solo lee ganadores históricos, nunca las propuestas de los otros generadores.
 
-- IP o licencia no resuelta.
-- Copia demasiado cercana de una leyenda, juego o creador.
-- Contradicción con el canon.
-- Más de tres horas estimadas de producción.
-- Imposibilidad de contarla en 20–60 segundos.
-- Regla incomprensible para la audiencia objetivo.
-- Uso de personas o lugares reales de forma dañina o identificable sin necesidad.
+### 4. Gate y torneo
 
-Devuelve únicamente: `pass`, `veto` y `reason`.
+- **Tier 0:** modelo barato reduce 12 candidatos a 4.
+- **Gate duro:** bloquea IP, canon, coste, duración, legibilidad del fotograma 1 y tratamiento responsable.
+- **Tier 1:** cada finalista se enfrenta a tres anclas fijas: una buena, una media y una mala. Pasa una sola idea.
 
-### 4. Torneo pairwise
+### 5. Arquitecta-guionista y voz
 
-Compara las ideas entre sí y contra una escalera de referencias reales del canal. No usa notas absolutas como criterio principal. Pasan las dos mejores.
+Devuelve un beat sheet y un solo guion final:
 
-### 5. Arquitecta narrativa
+- 90–110 palabras para un Short de 40 segundos.
+- Tres hooks alternativos.
+- Pista 1 antes del segundo 8 y antes de explicar la regla.
+- Pausas, velocidad, énfasis y susurros para Joan.
+- Resolución entendible sin narración.
 
-Devuelve un beat sheet con:
+### 6. Crítico-editor de retención
 
-- Gancho del monstruo.
-- Regla de la criatura.
-- Presupuesto de palabras por beat.
-- Pistas visuales.
-- Escalada.
-- Revelación.
-- Mecánica de comentarios.
-- Diseño de loop.
+Usa tres lentes: lógica, aburrimiento y previsibilidad. Aplica como máximo cinco cambios y justifica cada cambio con problema, arreglo y ganancia esperada.
 
-### 6. Guionista y especificadora de voz
+### 7. Dirección, producción y publicación
 
-Escribe un solo guion final y tres hooks alternativos. Especifica para Joan velocidad, pausas, énfasis y susurros.
+Combina storyboard, cámara, iluminación, sonido, assets, tareas de Roblox Studio, título, texto en pantalla y primer fotograma.
 
-### 7. Críticos y editor de retención
+## Ficha obligatoria del monstruo
 
-Tres críticos trabajan en paralelo: lógica del monstruo, aburrimiento y previsibilidad. El editor aplica como máximo cinco cambios y justifica cada uno.
+Un monstruo no entra al canon sin:
 
-### 8. Dirección y producción
+1. Origen mundano.
+2. Fotograma 1 visible sin audio.
+3. Señal y segundo exacto de aparición.
+4. Regla única y rompible.
+5. Coste visible.
+6. Excepción ofrecible con un objeto concreto.
+7. Frase de vecino.
+8. Punto de ruptura.
+9. Resolución sin narración.
+10. Loop con encuadre idéntico al primer plano y un detalle cambiado.
+11. Familia de regla.
 
-Combina storyboard, cámara, iluminación, texto, sonido, assets, tareas de Roblox Studio y estimación de horas.
+Familias: reciprocidad, conteo, hora, nombre, umbral, imitación y silencio. No se pueden producir dos episodios seguidos de la misma familia ni repetir familia dentro de una ventana de cinco episodios.
 
-## Puertas de control
+## Formato obligatorio
 
-1. **Gate temprano:** IP, canon, coste, duración, comprensión y tratamiento responsable de referencias locales.
-2. **QA final:** checklist binaria. Un solo fallo bloquea la publicación.
-3. **Humano:** aprobar, devolver con una frase o matar. Tiene poder de veto.
+- Duración: 20–60 segundos.
+- 90–110 palabras como máximo para un Short de 40 segundos.
+- Tres pistas visuales:
+  1. contradice la regla;
+  2. aparece pocos fotogramas;
+  3. cambia en el loop.
+- Texto en pantalla: máximo cinco palabras y distinto del título.
+- Sin música con letra, gore ni “cuenta la leyenda”.
+- Primer plano y último plano con el mismo encuadre.
+
+## Puertas
+
+1. **Gate temprano:** IP, canon, coste, duración, comprensión y referencias locales.
+2. **QA final:** checklist binaria de diez puntos.
+3. **Humano:** aprobar, devolver con una frase o matar. Tiene veto final.
 
 ## Reglas compartidas
 
 - Nicho: monstruos y misterio en Roblox.
-- El monstruo debe tener una regla propia y una pista visual.
-- El pueblo sirve como inspiración, no como copia literal.
+- El pueblo no tiene nombre público: se dice “mi pueblo”.
+- Mapa fijo: tienda, plaza con reloj parado a las 2:00, callejón del tinaco y reja del cementerio como borde.
+- Wizzard entra siempre desde la misma dirección y nunca corre.
+- Un perro callejero fijo aparece al menos una vez por episodio como huevo de pascua.
+- El monstruo no muestra la cara completa ni dice más de una frase.
+- Prohibidos como fondo por defecto: pueblo abandonado, casa embrujada, bosque nocturno, cementerio nocturno y hospital.
 - Personaje: gorro azul, sudadera gris, pantalón negro y zapatillas blancas.
 - Voz: Joan — Deep Mystery & Warm.
-- Formato: YouTube Shorts verticales de 20–60 segundos.
-- No copiar ideas, personajes, assets ni guiones de otros creadores.
+- No copiar ideas, personajes, assets ni guiones.
