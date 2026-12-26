@@ -34,7 +34,7 @@ TEMPLATES: list[dict[str, Any]] = [
         "monster_design": {
             "name": "El Perro sin Sombra",
             "archetype": "animal imposible",
-            "body_source": "un plato de comida",
+            "body_source": "perro callejero y sombra ausente",
             "silhouette": "perro callejero pequeño con una silueta que falta por completo bajo la farola",
             "silhouette_signature": ["cabeza inclinada", "patas inmóviles", "espacio vacío bajo el cuerpo"],
             "height_scale": "0.8 studs, tamaño de perro pequeño",
