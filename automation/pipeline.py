@@ -166,7 +166,7 @@ def fixed_beat_sheet(winner: dict[str, Any], design: dict[str, Any]) -> dict[str
     signature = design["signature_movement"]
     parts = ", ".join(part["name"] for part in design["body_parts"][:2])
     scenes = [
-        (0, 5, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "", "¿Qué ocurre?"),
+        (0, 5, "Hook", True, f"El avatar entra en {winner["location"]}; aparece {obj}.", "", "¿Qué ocurre?"),
         (5, 15, "Costumbre y regla", False, f"Se muestra la costumbre. Regla resumida: {rule.split(",")[0]}.", "", "Regla del pueblo"),
         (15, 28, "Ruptura y pista", True, f"{clue} El avatar rompe la regla; se mueve {signature}.", "", "NO LO HAGAS"),
         (28, 40, "Consecuencia y loop", False, f"{monster} revela {parts}; {signature}. Consecuencia: {consequence}", "", "¿Lo harías?"),
@@ -318,6 +318,7 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
         last_design_error = exc
         for design_attempt in range(3):
             monster_design = ask(client, f"""Rediseña este monstruo manteniendo EXACTAMENTE el objeto y la idea. Corrige este error: {last_design_error}. Debe tener al menos tres partes corporales, dos rasgos de silueta, movimiento, sonido y efecto ambiental. No uses sangre, gore, mutilación, asfixia, piel, extremidades, deformación ni daño corporal. Devuelve únicamente la ficha JSON completa.
+NOMBRE OBLIGATORIO: {winner["monster"]["name"]}
 OBJETO OBLIGATORIO: {winner["object"]}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
 DISEÑO FALLIDO: {json.dumps(monster_design, ensure_ascii=False)}""", False)
