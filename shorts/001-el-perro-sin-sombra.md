@@ -53,8 +53,12 @@ Ahora hay dos sombras.
 
 “¿Viste cuándo apareció la primera sombra?”
 
+## Audio
+
+- [Narración oficial de Brian — Social Media](./001-el-perro-sin-sombra/audio/narration-brian-social-media.mp3)
+
 ## Archivos del episodio
 
 - [Ficha del monstruo](./001-el-perro-sin-sombra/monster.json)
 - [Producción y storyboard](./001-el-perro-sin-sombra/production.md)
-- [Narración para Brian](./001-el-perro-sin-sombra/elevenlabs.md)
+- [Ficha de voz](./001-el-perro-sin-sombra/elevenlabs.md)
