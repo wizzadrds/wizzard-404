@@ -22,6 +22,53 @@ TEMPLATES: list[dict[str, Any]] = [
         "consequence": "una sombra aparece dentro de la casa y el perro aprende la voz del protagonista",
         "family": "reciprocidad",
         "production_note": "plato vacío, farola, sombra independiente y perro callejero",
+        "script_template": {
+            "title": "El perro que aprendió mi nombre",
+            "duration_seconds": 40,
+            "word_count": 100,
+            "monster": "El Perro sin Sombra",
+            "script": "En mi pueblo hay una regla sobre los perros sin sombra: nunca les pongas comida en un plato. Mi vecino dijo que, si quería alimentarlo, debía hacerlo con la mano y jamás decir mi nombre. No le hice caso. Dejé un plato en la puerta. El perro no tocó la comida, pero una sombra apareció dentro de mi casa. Entonces escuché mi nombre detrás de mí. Le di un trozo con la mano y la sombra desapareció. Pensé que estaba a salvo, hasta que el perro empezó a ladrar con mi propia voz. Mira el plato otra vez. Ahora hay dos sombras.",
+            "on_screen_text": ["NO LE DES COMIDA"],
+            "cta": "¿Viste cuándo apareció la primera sombra?"
+        },
+        "monster_design": {
+            "name": "El Perro sin Sombra",
+            "archetype": "animal imposible",
+            "body_source": "un plato de comida",
+            "silhouette": "perro callejero pequeño con una silueta que falta por completo bajo la farola",
+            "silhouette_signature": ["cabeza inclinada", "patas inmóviles", "espacio vacío bajo el cuerpo"],
+            "height_scale": "0.8 studs, tamaño de perro pequeño",
+            "body_parts": [
+                {"name": "collar_roto", "shape": "collar circular", "material": "metal", "color": "gris oxidado", "animation": "tintinea sin que el perro se mueva"},
+                {"name": "plato_vacio", "shape": "disco bajo", "material": "metal", "color": "blanco sucio", "animation": "gira lentamente cuando aparece la sombra"},
+                {"name": "sombra_ausente", "shape": "espacio recortado bajo el cuerpo", "material": "papel", "color": "negro mate", "animation": "aparece dentro de la casa al romper la regla"}
+            ],
+            "face_visibility": "partial",
+            "face_rule": "solo se ven los ojos durante un parpadeo; nunca se muestra una cara humana",
+            "signature_movement": "ladra con la voz del protagonista mientras su cabeza permanece completamente quieta",
+            "signature_sound": "ladrido breve con la voz humana del protagonista",
+            "environment_effect": "la sombra del plato aparece dentro de la casa y luego se duplica",
+            "first_reveal": 4.0,
+            "final_reveal": 31.0,
+            "object_interaction": "el plato activa la sombra cuando recibe comida",
+            "roblox_build_plan": ["crear perro blocky sencillo", "separar la sombra como plano independiente", "animar el plato y dos sombras"],
+            "roblox_animation_plan": ["ladrido sin movimiento de cabeza", "desplazamiento de sombra al interior"],
+            "camera_plan": ["encuadre vertical 9:16 en la puerta", "primer plano del plato"],
+            "lighting_plan": ["farola fría lateral", "sombra falsa dentro de la casa"],
+            "particle_or_vfx_plan": ["parpadeo de sombra"],
+            "production_hours": 1.5
+        },
+        "production_template": {
+            "storyboard": [
+                {"scene": 1, "camera": "vertical 9:16 frente a la puerta", "visual": "Perro junto a un plato vacío; la farola no proyecta sombra.", "sound": "viento bajo", "text": "NO LE DES COMIDA"},
+                {"scene": 2, "camera": "plano medio de la mano y el plato", "visual": "Wizzard deja el plato; una sombra aparece dentro de la casa.", "sound": "cuenco metálico", "text": "NO USES UN PLATO"},
+                {"scene": 3, "camera": "primer plano del perro", "visual": "Wizzard alimenta al perro con la mano; la sombra desaparece.", "sound": "ladrido con voz humana", "text": "YA APRENDIÓ TU VOZ"},
+                {"scene": 4, "camera": "mismo encuadre del inicio", "visual": "El perro ladra con la voz de Wizzard y aparecen dos sombras junto al plato.", "sound": "ladrido distorsionado", "text": "AHORA HAY DOS"}
+            ],
+            "roblox_tasks": ["montar puerta y farola", "crear perro blocky", "animar sombra independiente", "preparar plato y mano"],
+            "audio_notes": "Voz Joan en tono bajo; ladrido final con la misma voz procesada.",
+            "cta": "¿Viste cuándo apareció la primera sombra?"
+        },
     },
     {
         "id": "w404-002-campana-hospital",
@@ -89,4 +136,4 @@ def all_templates() -> list[dict[str, Any]]:
     return deepcopy(TEMPLATES)
 
 def select_templates(limit: int = 5) -> list[dict[str, Any]]:
-    return all_templates()[:limit]
+    return all_templates()[:1]
