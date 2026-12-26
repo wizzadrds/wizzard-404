@@ -130,13 +130,15 @@ def validate_script(script: dict[str, Any], winner: dict[str, Any], forbidden_mo
         if pattern.search(combined):
             raise HardFail(f"guion con {label}")
 
-def validate_production(production: dict[str, Any]) -> None:
+def validate_production(production: dict[str, Any], expected_scenes: int = 4) -> None:
     """Comprueba que la dirección no contradice las reglas visuales del canal."""
     if not isinstance(production, dict):
         raise HardFail("producción no es un objeto JSON")
     storyboard = production.get("storyboard", [])
     if not isinstance(storyboard, list):
         raise HardFail("storyboard no es una lista")
+    if len(storyboard) != expected_scenes:
+        raise HardFail(f"storyboard tiene {len(storyboard)} escenas; se esperan {expected_scenes}")
     for scene in storyboard:
         text = scene.get("text", "") if isinstance(scene, dict) else ""
         if text and count_words(text) > 5:
