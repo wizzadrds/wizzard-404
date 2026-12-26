@@ -1,0 +1,28 @@
+{
+  "name": "La Enfermera del Pasillo 0",
+  "archetype": "figura humana imposible",
+  "family": "repetición",
+  "body_source": "enfermera de hospital abandonado y pasillo de 1987",
+  "silhouette": "figura alta con uniforme de enfermera antiguo, zapatos oscuros y una campana de llamada colgando de la mano",
+  "signature": "la luz fluorescente avanza por el pasillo antes que ella",
+  "face": "rostro pálido y sereno, ojos que reflejan la luz del techo y una sonrisa inmóvil cuando aparece frente a la cámara",
+  "movement": "no da pasos ni produce sombra; permanece quieta mientras las luces se apagan y reaparece cada vez más cerca cuando vuelven",
+  "sound": "tres campanadas metálicas, zumbido fluorescente y una voz que repite la última frase de Wizzard desde habitaciones vacías",
+  "effect": "las luces del hospital se apagan en cadena y los números de las puertas retroceden hasta mostrar 0",
+  "object_interaction": "la campana antigua de llamada la convoca cuando alguien pulsa el botón después de tres campanadas",
+  "first_reveal": "segundo 22: silueta al fondo del pasillo, iluminada únicamente por una lámpara que se acerca",
+  "full_reveal": "segundo 31: la enfermera aparece frente a cámara, con el rostro visible y la campana en la mano",
+  "parts": [
+    "uniforme de enfermera de 1987",
+    "campana antigua de llamada",
+    "rostro pálido con sonrisa inmóvil",
+    "luz fluorescente que se desplaza por el pasillo"
+  ],
+  "roblox_visual_plan": [
+    "hospital abandonado con arquitectura de finales de los años 80",
+    "luces fluorescentes que se apagan en cadena",
+    "puertas numeradas que cambian hasta mostrar 0",
+    "animación de aparición por cortes de iluminación, sin teletransporte visible"
+  ],
+  "production_hours": 2.5
+}
