@@ -250,6 +250,7 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
 "monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"{brief.get('required_location','la tienda del mapa fijo')}",
 "visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
 {instruction}
+El objeto debe ser el mecanismo: la regla debe nombrarlo o interactuar con él y contener una acción concreta. No uses Robux ni Bloxburg. No uses referencias como "algo", "cosas" o "el primer objeto".
 Brief: {json.dumps(brief, ensure_ascii=False)}"""
         return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
