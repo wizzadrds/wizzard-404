@@ -7,12 +7,19 @@ Biblioteca organizada de episodios curados.
 | ID | Título | Estado | Época | Localización |
 |---|---|---|---|---|
 | 001 | [El perro que aprendió mi nombre](./001-el-perro-sin-sombra.md) | Pendiente de revisión | Actual | Puerta de una casa |
+| 002 | [La Enfermera del Pasillo 0](./002-la-enfermera-del-pasillo-0.md) | Pendiente de revisión | 1987 | Hospital abandonado |
 
 ### Archivos del episodio 001
 
 - [Guion y ficha del episodio](./001-el-perro-sin-sombra.md)
 - [Ficha del monstruo](./001-el-perro-sin-sombra/monster.json)
 - [Producción y storyboard](./001-el-perro-sin-sombra/production.md)
+
+### Archivos del episodio 002
+
+- [Guion y ficha del episodio](./002-la-enfermera-del-pasillo-0.md)
+- [Ficha del monstruo](./002-la-enfermera-del-pasillo-0/monster.json)
+- [Producción y storyboard](./002-la-enfermera-del-pasillo-0/production.md)
 
 Cada episodio tiene:
 
