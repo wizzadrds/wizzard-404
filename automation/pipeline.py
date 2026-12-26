@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""MVP del orquestador multiagente de Wizzard 404.
+"""Orquestador determinista de Wizzard 404.
 
-Funciona en dry-run sin credenciales y con cualquier endpoint compatible con
-OpenAI Chat Completions cuando se configuran LLM_BASE_URL, LLM_API_KEY y LLM_MODEL.
+Los LLM proponen texto; Python decide si un artefacto es válido. El pipeline
+mantiene el modo --dry-run y deja el resultado para aprobación humana.
 """
-
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import sqlite3
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
@@ -20,9 +20,20 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from scoring import score_idea, select_winner
+from validators import HardFail, validate_beat_sheet, validate_idea, validate_script
+from qa_deterministic import run_qa
+from versions import save_version
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs"
 DB_PATH = ROOT / "data" / "wizzard404.sqlite3"
+
+SYSTEM = """Eres un agente de Wizzard 404, canal de Shorts de terror psicológico y misterio en Roblox.
+La fórmula es objeto cotidiano + costumbre del pueblo + una única regla rompible + un monstruo
+original. El avatar lleva gorro azul oscuro, sudadera gris, pantalón negro y zapatillas blancas.
+No uses magia épica, leyendas famosas, gore, armas, sangre, violencia gráfica ni otros creadores.
+Devuelve únicamente el JSON solicitado, sin Markdown ni explicaciones."""
 
 
 @dataclass
@@ -42,18 +53,25 @@ class LLMClient:
             url = self.base_url.rstrip("/") + "/chat/completions"
             payload = {"model": self.model, "temperature": 0.8, "messages": messages}
         request = Request(url, data=json.dumps(payload).encode(), method="POST", headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}",
         })
-        try:
-            with urlopen(request, timeout=120) as response:
-                data = json.loads(response.read().decode())
-        except HTTPError as exc:
-            detail = exc.read().decode(errors="replace")
-            raise RuntimeError(f"API HTTP {exc.code} en {url}: {detail}") from exc
-        except URLError as exc:
-            raise RuntimeError(f"No se pudo conectar con {url}: {exc.reason}") from exc
-        return data["message"]["content"] if self.provider == "ollama" else data["choices"][0]["message"]["content"]
+        for attempt in range(3):
+            try:
+                with urlopen(request, timeout=90) as response:
+                    data = json.loads(response.read().decode())
+                return data["message"]["content"] if self.provider == "ollama" else data["choices"][0]["message"]["content"]
+            except HTTPError as exc:
+                detail = exc.read().decode(errors="replace")
+                if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise RuntimeError(f"API HTTP {exc.code} en {url}: {detail}") from exc
+            except URLError as exc:
+                if attempt < 2:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise RuntimeError(f"No se pudo conectar con {url}: {exc.reason}") from exc
+        raise RuntimeError("La API no respondió tras tres intentos")
 
 
 class Memory:
@@ -75,55 +93,108 @@ class Memory:
         """)
         self.db.commit()
 
-    def run(self, run_id: str, brief: dict[str, Any]):
+    def run(self, run_id: str, brief: dict[str, Any]) -> None:
         self.db.execute("INSERT INTO runs VALUES (?, ?, ?, ?)",
-                        (run_id, datetime.now(timezone.utc).isoformat(), json.dumps(brief), "running"))
+                        (run_id, datetime.now(timezone.utc).isoformat(),
+                         json.dumps(brief, ensure_ascii=False), "running"))
         self.db.commit()
 
-    def idea(self, run_id: str, payload: dict[str, Any], status: str):
+    def idea(self, run_id: str, payload: dict[str, Any], status: str) -> None:
         self.db.execute("INSERT INTO ideas VALUES (?, ?, ?, ?, ?, ?)", (
-            payload.get("id", str(uuid.uuid4())), run_id, payload.get("premise", ""),
-            payload.get("family"), status, json.dumps(payload, ensure_ascii=False)))
+            payload.get("id", str(uuid.uuid4())), run_id,
+            payload.get("title", payload.get("premise", "")), payload.get("family"),
+            status, json.dumps(payload, ensure_ascii=False)))
         self.db.commit()
 
-    def artifact(self, run_id: str, stage: str, payload: Any):
+    def artifact(self, run_id: str, stage: str, payload: Any) -> None:
         self.db.execute("INSERT INTO artifacts(run_id, stage, payload) VALUES (?, ?, ?)",
                         (run_id, stage, json.dumps(payload, ensure_ascii=False)))
         self.db.commit()
 
-    def finish(self, run_id: str, status: str):
+    def finish(self, run_id: str, status: str) -> None:
         self.db.execute("UPDATE runs SET status = ? WHERE id = ?", (status, run_id))
         self.db.commit()
 
 
-SYSTEM = """Eres un agente del canal Wizzard 404. El canal crea Shorts de monstruos y misterio en Roblox.
-El monstruo nace de objeto cotidiano + costumbre del pueblo + regla rompible. No uses magia épica,
-leyendas famosas, gore, datos reales identificables ni nombres de otros creadores. El personaje lleva
-gorro azul, sudadera gris, pantalón negro y zapatillas blancas. Devuelve JSON válido cuando se solicite."""
-
-GENERATOR_PROMPTS = {
-    "costumbre_rota": "Genera 4 ideas desde un objeto universal y una costumbre social del pueblo. Incluye familia de regla.",
-    "costumbre_muda": "Genera 4 ideas donde una señal visual o sonora cotidiana avisa de un monstruo. Incluye familia de regla.",
-    "mutador": "Genera 4 ideas nuevas usando patrones ganadores previos sin copiar premisas, nombres ni criaturas. Incluye familia.",
-}
-
-
 def parse_json(text: str) -> Any:
-    start = min([x for x in (text.find("{"), text.find("[")) if x >= 0], default=-1)
-    if start < 0:
+    starts = [pos for pos in (text.find("{"), text.find("[")) if pos >= 0]
+    if not starts:
         raise ValueError("El agente no devolvió JSON")
-    # Gemini puede envolver el JSON en Markdown o añadir una explicación
-    # después. raw_decode lee exactamente el primer valor completo y evita
-    # el error "Extra data" sin aceptar JSON truncado.
     decoder = json.JSONDecoder()
-    value, _end = decoder.raw_decode(text[start:].lstrip())
+    value, _ = decoder.raw_decode(text[min(starts):].lstrip())
     return value
 
 
 def ask(client: LLMClient | None, prompt: str, dry: bool) -> Any:
     if dry:
-        return [{"id": str(uuid.uuid4()), "premise": f"Simulación: {prompt}", "family": "conteo"}]
+        raise RuntimeError("ask() no se usa directamente en dry-run")
     return parse_json(client.ask(SYSTEM, prompt))
+
+
+def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
+    objects = ["cesta de mimbre", "reloj de pared", "llave oxidada", "tinaco", "perro callejero"]
+    return {
+        "id": f"dry-{index}", "title": f"La regla de la {objects[index - 1]}",
+        "object": objects[index - 1], "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
+        "rule": "Si dejas el objeto mirando a la puerta, no vuelvas a mirarlo hasta salir de la tienda",
+        "monster": {"name": f"El Vigía {index}", "behavior": "aparece solo en el reflejo", "voice_line": None},
+        "location": brief.get("required_location", "la tienda del mapa fijo"),
+        "visual_clue": "el objeto cambia de orientación cuando Wizzard mira a cámara",
+        "consequence": "cada vez que se rompe la regla, una silueta ocupa un lugar más cercano",
+        "family": f"dry-{index}", "production_note": "se puede construir con piezas básicas de Roblox",
+    }
+
+
+def fixed_beat_sheet() -> dict[str, Any]:
+    scenes = [
+        (0, 3, "Hook", True), (3, 12, "Costumbre y regla", False),
+        (12, 20, "Pista fugaz", True), (20, 30, "Ruptura", False),
+        (30, 37, "Consecuencia sugerida", False), (37, 40, "Loop y CTA", False),
+    ]
+    return {"duration_seconds": 40, "scenes": [
+        {"start": start, "end": end, "name": name,
+         "clue": clue, "visual": "Plano Roblox coherente con la idea",
+         "voiceover": "", "sound": "ambiente de tensión", "text": ""}
+        for start, end, name, clue in scenes
+    ]}
+
+
+def dry_script(winner: dict[str, Any]) -> dict[str, Any]:
+    text = ("En mi pueblo hay una regla para la tienda: nunca dejes la cesta mirando a la puerta. "
+            "Yo pensé que era una costumbre absurda, hasta que la cesta cambió de sitio mientras hablaba. "
+            "Primero apareció detrás del mostrador. Después estaba junto a la entrada. La tercera vez que la miré, "
+            "el reflejo mostró una silueta que no estaba allí. Rompí la regla para comprobarlo y todas las luces "
+            "se apagaron. Salí caminando, pero escuché la cesta arrastrándose detrás de mí. En el último plano "
+            "seguía dentro de la tienda, mirando a la puerta. ¿Tú habrías vuelto a mirar?")
+    return {"title": winner["title"], "duration_seconds": 40, "word_count": 100,
+            "monster": winner["monster"]["name"], "script": text,
+            "on_screen_text": ["NO LA MIRES"], "cta": "¿Tú habrías vuelto a mirar?"}
+
+
+def critique_prompt(script: dict[str, Any]) -> str:
+    return f"""Devuelve un objeto JSON con esta forma exacta:
+{{"issues":[{{"id":"I1","severity":"blocking|minor","quote":"texto exacto","fix":"corrección concreta"}}]}}
+Analiza solo lógica, claridad, terror, ritmo y coherencia Roblox. Si todo está bien devuelve issues=[].
+GUION: {json.dumps(script, ensure_ascii=False)}"""
+
+
+def rewrite_prompt(script: dict[str, Any], critique: dict[str, Any], winner: dict[str, Any]) -> str:
+    return f"""Corrige el guion sin cambiar el monstruo, objeto, localización ni regla ganadora.
+Devuelve exactamente:
+{{"fixes":[{{"issue_id":"I1","applied":true,"how":"qué cambió"}}],"script":{{"title":"...","duration_seconds":40,"word_count":0,"monster":"...","script":"95-105 palabras","on_screen_text":["máximo cinco palabras"],"cta":"..."}}}}
+Cada issue blocking debe aparecer en fixes con applied=true.
+IDEA: {json.dumps(winner, ensure_ascii=False)}
+GUION: {json.dumps(script, ensure_ascii=False)}
+CRÍTICA: {json.dumps(critique, ensure_ascii=False)}"""
+
+
+def production_prompt(script: dict[str, Any], winner: dict[str, Any], beat_sheet: dict[str, Any]) -> str:
+    return f"""Crea producción para ESTE guion, sin inventar monstruos ni reglas. Devuelve:
+{{"storyboard":[{{"scene":1,"camera":"...","visual":"...","sound":"...","text":"..."}}],
+"roblox_tasks":["..."],"audio_notes":"..."}}
+IDEA: {json.dumps(winner, ensure_ascii=False)}
+BEAT SHEET: {json.dumps(beat_sheet, ensure_ascii=False)}
+GUION: {json.dumps(script, ensure_ascii=False)}"""
 
 
 def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> Path:
@@ -132,50 +203,112 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
     out.mkdir(parents=True, exist_ok=True)
     memory = Memory()
     memory.run(run_id, brief)
+    recent_families: list[str] = []
 
-    candidates: list[dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = {pool.submit(ask, client, f"Brief: {json.dumps(brief)}\\n{prompt}", dry): name
-                for name, prompt in GENERATOR_PROMPTS.items()}
-        for job in as_completed(jobs):
-            source = jobs[job]
-            result = job.result()
-            items = result if isinstance(result, list) else [result]
-            for item in items:
-                item["created_by"] = source
-                candidates.append(item)
-                memory.idea(run_id, item, "candidate")
-
-    memory.artifact(run_id, "generators", candidates)
-    shortlist = candidates[:4]
-    memory.artifact(run_id, "tier0", shortlist)
-    if not shortlist:
-        memory.finish(run_id, "empty")
-        raise RuntimeError("No quedaron candidatos")
-
-    winner = shortlist[0]
-    memory.artifact(run_id, "winner", winner)
-    stages = {
-        "beat_sheet": ask(client, f"Crea beat sheet para esta idea: {json.dumps(winner)}", dry),
-        "script": ask(client, f"Escribe un guion de 90-110 palabras con tres hooks: {json.dumps(winner)}", dry),
-        "critique": ask(client, f"Critica lógica, aburrimiento y previsibilidad: {json.dumps(winner)}", dry),
-        "production": ask(client, f"Crea storyboard, sonido, texto y tareas de Roblox: {json.dumps(winner)}", dry),
-        "qa": ask(client, f"Devuelve checklist QA binaria para este Short: {json.dumps(winner)}", dry),
+    bundles = {
+        "costumbre_rota": "Propón UNA idea basada en una costumbre social rota.",
+        "señal_muda": "Propón UNA idea donde una señal visual o sonora avisa del monstruo.",
+        "objeto_incorrecto": "Propón UNA idea donde un objeto cotidiano se usa de forma incorrecta.",
+        "regla_horaria": "Propón UNA idea basada en una hora o rutina del pueblo.",
+        "mutador": "Propón UNA idea original sin copiar premisas previas.",
     }
-    for stage, payload in stages.items():
-        memory.artifact(run_id, stage, payload)
+    ideas: list[dict[str, Any]] = []
+    rejected: list[dict[str, str]] = []
+
+    def generate(source: str, instruction: str) -> tuple[str, Any]:
+        prompt = f"""Devuelve EXACTAMENTE UN objeto JSON, nunca una lista:
+{{"id":"...","title":"...","object":"un solo objeto","custom":"...","rule":"una sola regla condicional",
+"monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"{brief.get('required_location','la tienda del mapa fijo')}",
+"visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
+{instruction}
+Brief: {json.dumps(brief, ensure_ascii=False)}"""
+        return source, (dry_idea(len(ideas) + 1, brief) if dry else ask(client, prompt, False))
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = [pool.submit(generate, source, instruction) for source, instruction in bundles.items()]
+        for job in as_completed(jobs):
+            source, value = job.result()
+            if isinstance(value, list):
+                rejected.append({"source": source, "reason": "devolvió una lista, no una idea"})
+                continue
+            try:
+                value["created_by"] = source
+                validate_idea(value, brief, recent_families)
+                value["score"] = score_idea(value)
+                ideas.append(value)
+                memory.idea(run_id, value, "candidate")
+            except (HardFail, KeyError, TypeError) as exc:
+                rejected.append({"source": source, "reason": str(exc)})
+
+    memory.artifact(run_id, "generator_rejections", rejected)
+    memory.artifact(run_id, "valid_ideas", ideas)
+    if len(ideas) < 3:
+        memory.finish(run_id, "rejected")
+        raise RuntimeError(f"Solo quedaron {len(ideas)} ideas válidas; se necesitan al menos 3")
+
+    winner = select_winner(ideas)
+    memory.artifact(run_id, "winner", winner)
+    beat_sheet = fixed_beat_sheet()
+    validate_beat_sheet(beat_sheet)
+    memory.artifact(run_id, "beat_sheet", beat_sheet)
+
+    script = dry_script(winner) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
+No introduzcas otros monstruos, objetos, reglas ni localizaciones. Devuelve JSON:
+{{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner['monster']['name']}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
+IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
+    validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
+    version = save_version(winner["id"], script["script"], None, "draft")
+    memory.artifact(run_id, "script_v1", {"version": version, **script})
+
+    critique = {"issues": []} if dry else ask(client, critique_prompt(script), False)
+    memory.artifact(run_id, "critique_v1", critique)
+    rewrite = {"fixes": [], "script": script} if dry else ask(client, rewrite_prompt(script, critique, winner), False)
+    rewritten = rewrite.get("script", {}) if isinstance(rewrite, dict) else {}
+    if not rewritten:
+        rewritten = script
+    try:
+        validate_script(rewritten, winner, [idea["monster"]["name"] for idea in ideas])
+    except HardFail:
+        rewritten = script
+    if not dry:
+        blocking = {issue.get("id") for issue in critique.get("issues", [])
+                    if issue.get("severity") == "blocking"}
+        covered = {fix.get("issue_id") for fix in rewrite.get("fixes", [])
+                   if fix.get("applied")}
+        if blocking - covered:
+            raise RuntimeError(f"Reescritura incompleta: {sorted(blocking - covered)}")
+    if rewritten["script"] != script["script"]:
+        version = save_version(winner["id"], rewritten["script"], version, "fix:blocking")
+    script = rewritten
+    memory.artifact(run_id, "script_final", {"version": version, **script})
+
+    qa = run_qa(script, beat_sheet, winner, brief)
+    if not qa["passed"]:
+        memory.artifact(run_id, "qa", qa)
+        memory.finish(run_id, "rejected")
+        result = {"run_id": run_id, "status": "rejected", "winner": winner, "qa": qa}
+        (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise RuntimeError(f"QA rechazó el Short: {qa['failures']}")
+
+    production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
+                  "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet), False)
+    memory.artifact(run_id, "production", production)
+    memory.artifact(run_id, "qa", qa)
     memory.finish(run_id, "ready_for_human")
-    result = {"run_id": run_id, "brief": brief, "winner": winner, "stages": stages}
-    (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
+    result = {"run_id": run_id, "status": "ready_for_human", "brief": brief,
+              "winner": winner, "beat_sheet": beat_sheet, "script": script,
+              "critique": critique, "production": production, "qa": qa,
+              "rejected_generators": rejected}
+    (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return out
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--brief", required=True)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    brief = json.loads(Path(args.brief).read_text())
+    brief = json.loads(Path(args.brief).read_text(encoding="utf-8"))
     client = None if args.dry_run else LLMClient(
         os.environ.get("LLM_BASE_URL", "https://api.venice.ai/api/v1"),
         os.environ.get("LLM_API_KEY", os.environ.get("VENICE_API_KEY", "")),
