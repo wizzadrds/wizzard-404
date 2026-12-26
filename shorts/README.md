@@ -8,6 +8,12 @@ Biblioteca organizada de episodios curados.
 |---|---|---|---|---|
 | 001 | [El perro que aprendió mi nombre](./001-el-perro-sin-sombra.md) | Pendiente de revisión | Actual | Puerta de una casa |
 
+### Archivos del episodio 001
+
+- [Guion y ficha del episodio](./001-el-perro-sin-sombra.md)
+- [Ficha del monstruo](./001-el-perro-sin-sombra/monster.json)
+- [Producción y storyboard](./001-el-perro-sin-sombra/production.md)
+
 Cada episodio tiene:
 
 - Guion narrativo.
