@@ -1,43 +1,44 @@
 # Voz para ElevenLabs — Short 002
 
-## Voz
+## Voz oficial
 
-- **Voz:** Joan — Deep Mystery & Warm.
-- **Idioma:** español latinoamericano.
+- **Voz:** Brian — Social Media.
+- **Idioma:** español.
 - **Duración objetivo:** 35–45 segundos.
-- **Estilo:** relato cinematográfico, tensión creciente.
-- **Nota:** Las etiquetas entre corchetes son indicaciones de interpretación; si tu modelo no las interpreta, elimínalas y conserva las pausas de puntuación.
+- **Estilo:** relato cinematográfico rápido, claro y con tensión creciente.
+- **Dirección:** energía desde la primera frase; pausa breve solo antes de los giros.
+- **Nota:** Generar primero sin etiquetas personalizadas. Usar puntuación, frases cortas y saltos de línea para controlar el ritmo.
 
 ## Texto listo para pegar
 
-[tono bajo] En el hospital abandonado de mi pueblo, las enfermeras tenían una costumbre después de medianoche: [pausa breve] nadie respondía a una campana de llamada.
+En el hospital abandonado de mi pueblo, las enfermeras tenían una costumbre después de medianoche: nadie respondía a una campana de llamada.
 
-[tono de advertencia] La regla era sencilla.
+La regla era sencilla.
 
-[pausa breve] Si sonaba tres veces, tenías que salir al pasillo y contar las puertas hacia atrás.
+Si sonaba tres veces, tenías que salir al pasillo y contar las puertas hacia atrás.
 
-[pausa larga] Yo escuché la tercera campanada… [pausa breve] y pulsé el botón.
+Yo escuché la tercera campanada... y pulsé el botón.
 
-[pausa breve] Todas las luces se apagaron.
+Todas las luces se apagaron.
 
-[tono desconcertado] Cuando volvieron, había una puerta con el número cero.
+Cuando volvieron, había una puerta con el número cero.
 
-[pausa breve] Entonces apareció una enfermera al final del pasillo.
+Entonces apareció una enfermera al final del pasillo.
 
-[énfasis inquietante] No caminaba.
+No caminaba.
 
-[pausa breve] La luz avanzaba sobre ella.
+La luz avanzaba sobre ella.
 
-[pausa breve] Se detuvo frente a mí… [susurro] y sonrió.
+Se detuvo frente a mí... y sonrió.
 
-[pausa larga] Después, todas las campanas del hospital empezaron a sonar con mi voz.
+Después, todas las campanas del hospital empezaron a sonar con mi voz.
 
 ## Dirección de interpretación
 
-Mantén una narración calmada y profesional, como si describieras un hecho real. Marca “No caminaba” con una pausa antes y después. La última frase debe sonar como una revelación, no como un grito.
+Habla con urgencia controlada, como si estuvieras avisando al espectador de un peligro real. Acelera ligeramente la regla y marca “No caminaba” con firmeza. La última frase debe caer con fuerza, sin gritar.
 
 ## Exportación
 
 - Formato recomendado: MP3.
 - Voz seca, sin música.
-- Colocar campanadas, zumbido y apagones en la edición.
+- Añadir campanadas, zumbido y apagones durante la edición.
