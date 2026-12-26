@@ -159,12 +159,12 @@ def fixed_beat_sheet(winner: dict[str, Any]) -> dict[str, Any]:
     clue = winner["visual_clue"]
     consequence = winner["consequence"]
     scenes = [
-        (0, 3, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "¿Qué ocurre?"),
-        (3, 12, "Costumbre y regla", False, f"Se muestra la costumbre y la regla: {rule}", "Regla del pueblo"),
-        (12, 20, "Pista fugaz", True, clue, "NO LO HAGAS"),
-        (20, 30, "Ruptura", False, f"El avatar rompe la regla colocando la moneda sobre {obj}.", "Demasiado tarde"),
-        (30, 37, "Consecuencia sugerida", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", ""),
-        (37, 40, "Loop y CTA", False, "Mismo encuadre del inicio, pero el objeto ha cambiado de posición.", "¿Lo harías?"),
+        (0, 3, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "", "¿Qué ocurre?"),
+        (3, 12, "Costumbre y regla", False, f"Se muestra la costumbre y la regla: {rule}", "", "Regla del pueblo"),
+        (12, 20, "Pista fugaz", True, clue, "", "NO LO HAGAS"),
+        (20, 30, "Ruptura", False, f"El avatar rompe la regla colocando la moneda sobre {obj}.", "", "Demasiado tarde"),
+        (30, 37, "Consecuencia sugerida", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", "", ""),
+        (37, 40, "Loop y CTA", False, "Mismo encuadre del inicio, pero el objeto ha cambiado de posición.", "", "¿Lo harías?"),
     ]
     return {"duration_seconds": 40, "scenes": [
         {"start": start, "end": end, "name": name, "clue": has_clue,
