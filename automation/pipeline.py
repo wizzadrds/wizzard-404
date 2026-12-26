@@ -319,7 +319,7 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
         if dry:
             raise
         last_error = exc
-        for attempt in range(2):
+        for attempt in range(4):
             current_words = count_words(script.get("script", ""))
             needed = 100 - current_words
             script = ask(client, f"""Expande este guion sin cambiar monstruo, objeto, regla, localización ni título. Añade aproximadamente {needed} palabras naturales y conserva el tono. Debe quedar entre 95 y 105 palabras reales. Error anterior: {last_error}.
