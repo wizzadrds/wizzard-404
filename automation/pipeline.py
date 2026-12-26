@@ -315,9 +315,11 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
     except HardFail as exc:
         if dry:
             raise
-        monster_design = ask(client, f"""Rediseña este monstruo manteniendo el objeto y la idea, pero corrige obligatoriamente este error: {exc}. No uses sangre, gore, mutilación, asfixia, piel, extremidades, deformación ni daño corporal. Hazlo inquietante mediante silueta, movimiento, sonido, luces y efectos del escenario. Devuelve únicamente la ficha JSON completa.
+        monster_design = ask(client, f"""Rediseña este monstruo manteniendo EXACTAMENTE el objeto y la idea, pero corrige obligatoriamente este error: {exc}. No uses sangre, gore, mutilación, asfixia, piel, extremidades, deformación ni daño corporal. Hazlo inquietante mediante silueta, movimiento, sonido, luces y efectos del escenario. Devuelve únicamente la ficha JSON completa.
+OBJETO OBLIGATORIO: {winner["object"]}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
 DISEÑO FALLIDO: {json.dumps(monster_design, ensure_ascii=False)}""", False)
+        monster_design["body_source"] = winner["object"]
         validate_monster_design(monster_design, winner)
     memory.artifact(run_id, "monster_design", monster_design)
     beat_sheet = fixed_beat_sheet(winner, monster_design)
