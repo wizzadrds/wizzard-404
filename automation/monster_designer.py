@@ -83,6 +83,8 @@ def validate_monster_design(design: dict[str, Any], idea: dict[str, Any]) -> Non
     missing = [key for key in required if not design.get(key)]
     if missing:
         raise HardFail(f"diseño sin campos: {', '.join(missing)}")
+    if norm(design["name"]) != norm(idea["monster"]["name"]):
+        raise HardFail("nombre del diseño no coincide con el monstruo ganador")
     if norm(design["body_source"]) != norm(idea["object"]):
         raise HardFail("body_source no coincide con el objeto ganador")
     if any(bad in norm(design["archetype"]) or bad in norm(design["silhouette"]) for bad in GENERIC):
