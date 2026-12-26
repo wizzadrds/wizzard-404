@@ -182,7 +182,7 @@ def fixed_beat_sheet(winner: dict[str, Any], design: dict[str, Any]) -> dict[str
 def dry_script(winner: dict[str, Any], design: dict[str, Any]) -> dict[str, Any]:
     text = ("En mi pueblo hay una regla para la tienda: nunca dejes la cesta mirando a la puerta. "
             "Yo pensé que era una costumbre absurda, hasta que la cesta cambió de sitio mientras hablaba. "
-            "Primero apareció detrás del mostrador. Después estaba junto a la entrada. La tercera vez que la miré, se inclinó contra la gravedad. "
+            "Primero apareció detrás del mostrador. Después estaba junto a la entrada. La tercera vez que la miré, se inclina contra la gravedad. "
             "El reflejo mostró una silueta que no estaba allí. Rompí la regla para comprobarlo y todas las luces "
             "se apagaron. Salí caminando, pero escuché la cesta arrastrándose detrás de mí. En el último plano "
             "seguía dentro de la tienda, mirando a la puerta. ¿Tú habrías vuelto a mirar?")
