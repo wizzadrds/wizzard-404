@@ -12,7 +12,7 @@ Pendiente de revisión humana.
 - **Objeto/mecanismo:** plato de comida.
 - **Monstruo:** El Perro sin Sombra.
 - **Duración:** 40 segundos.
-- **Voz:** Joan — Deep Mystery & Warm.
+- **Voz:** Brian — Social Media.
 - **Formato:** vertical 9:16.
 
 ## Regla
@@ -23,7 +23,7 @@ Nunca le des comida en un plato. Si quieres alimentarlo, debe ser con la mano y 
 
 Dar comida con la mano hace desaparecer la sombra, pero el perro aprende la voz de Wizzard.
 
-## Guion para Joan
+## Guion para Brian
 
 En mi pueblo hay una regla sobre los perros sin sombra: nunca les pongas comida en un plato.
 
@@ -57,3 +57,4 @@ Ahora hay dos sombras.
 
 - [Ficha del monstruo](./001-el-perro-sin-sombra/monster.json)
 - [Producción y storyboard](./001-el-perro-sin-sombra/production.md)
+- [Narración para Brian](./001-el-perro-sin-sombra/elevenlabs.md)
