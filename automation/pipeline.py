@@ -251,10 +251,10 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
     def generate(index: int, source: str, instruction: str) -> tuple[str, Any]:
         prompt = f"""Devuelve EXACTAMENTE UN objeto JSON, nunca una lista:
 {{"id":"...","title":"...","object":"un solo objeto","object_role":"mechanism","custom":"...","rule":"una sola regla condicional",
-"monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"elige una localización permitida","era":"elige una época permitida",
+"monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"un lugar coherente del pueblo","era":"una época coherente",
 "visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
 {instruction}
-El objeto debe ser el mecanismo: la regla debe nombrarlo o interactuar con él y contener una acción concreta. Elige una localización y una época de las listas del brief. La historia es cinematográfica, no un juego: no uses inventario, servidor, chat, Robux, cuentas, expulsiones ni misiones. No uses referencias como "algo", "cosas" o "el primer objeto".
+El objeto debe ser el mecanismo: la regla debe nombrarlo o interactuar con él y contener una acción concreta. Inventa cualquier localización que tenga sentido dentro del pueblo y de la época; los ejemplos del brief no son una lista cerrada. La historia es cinematográfica, no un juego: no uses inventario, servidor, chat, Robux, cuentas, expulsiones ni misiones. No uses referencias como "algo", "cosas" o "el primer objeto".
 Brief: {json.dumps(brief, ensure_ascii=False)}"""
         return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
