@@ -190,9 +190,9 @@ CRÍTICA: {json.dumps(critique, ensure_ascii=False)}"""
 
 
 def production_prompt(script: dict[str, Any], winner: dict[str, Any], beat_sheet: dict[str, Any]) -> str:
-    return f"""Crea producción para ESTE guion, sin inventar monstruos ni reglas. Devuelve:
-{{"storyboard":[{{"scene":1,"camera":"...","visual":"...","sound":"...","text":"..."}}],
-"roblox_tasks":["..."],"audio_notes":"..."}}
+    return f"""Crea producción para ESTE guion, sin inventar monstruos, reglas, objetos o conceptos. Cada texto en pantalla debe tener como máximo 5 palabras. No pongas el CTA dentro de storyboard.text; devuélvelo en un campo separado llamado cta. Devuelve:
+{{"storyboard":[{{"scene":1,"camera":"...","visual":"...","sound":"...","text":"máximo cinco palabras"}}],
+"roblox_tasks":["..."],"audio_notes":"...","cta":"máximo cinco palabras"}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
 BEAT SHEET: {json.dumps(beat_sheet, ensure_ascii=False)}
 GUION: {json.dumps(script, ensure_ascii=False)}"""
