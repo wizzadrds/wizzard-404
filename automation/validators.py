@@ -55,8 +55,10 @@ def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: 
         raise HardFail(f"faltan campos: {', '.join(missing)}")
     monster = idea["monster"] if isinstance(idea["monster"], dict) else {"name": str(idea["monster"])}
     for label, value in (("object", idea["object"]), ("location", idea["location"]),
-                         ("monster.name", monster.get("name")), ("rule", idea["rule"])):
+                         ("monster.name", monster.get("name"))):
         assert_single(label, value)
+    if not str(idea["rule"]).strip():
+        raise HardFail("rule vacío")
     required_location = norm(brief.get("required_location", ""))
     if required_location and required_location not in norm(idea["location"]):
         raise HardFail("la localización no coincide con el brief")
