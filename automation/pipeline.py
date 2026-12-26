@@ -165,7 +165,7 @@ def fixed_beat_sheet(winner: dict[str, Any]) -> dict[str, Any]:
     scenes = [
         (0, 5, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "", "¿Qué ocurre?"),
         (5, 15, "Costumbre y regla", False, f"Se muestra la costumbre y la regla: {rule}", "", "Regla del pueblo"),
-        (15, 28, "Ruptura y pista", True, f"{clue} El avatar rompe la regla.", "", "NO LO HAGAS"),
+        (15, 28, "Ruptura y pista", True, f"{clue} El avatar realiza la acción prohibida: {rule}", "", "NO LO HAGAS"),
         (28, 40, "Consecuencia y loop", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", "", "¿Lo harías?"),
     ]
     return {"duration_seconds": 40, "scenes": [
