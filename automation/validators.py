@@ -49,7 +49,7 @@ def assert_single(label: str, value: str) -> None:
 def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: list[str] | None = None) -> None:
     if not isinstance(idea, dict):
         raise HardFail("la idea no es un objeto JSON")
-    required = ("id", "title", "object", "object_role", "custom", "rule", "monster", "location", "consequence", "family")
+    required = ("id", "title", "object", "object_role", "custom", "rule", "monster", "location", "era", "consequence", "family")
     missing = [key for key in required if not idea.get(key)]
     if missing:
         raise HardFail(f"faltan campos: {', '.join(missing)}")
@@ -60,8 +60,14 @@ def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: 
     if not str(idea["rule"]).strip():
         raise HardFail("rule vacío")
     required_location = norm(brief.get("required_location", ""))
+    allowed_locations = [norm(item) for item in brief.get("allowed_locations", [])]
     if required_location and required_location not in norm(idea["location"]):
         raise HardFail("la localización no coincide con el brief")
+    if allowed_locations and norm(idea["location"]) not in allowed_locations:
+        raise HardFail("la localización no pertenece al pueblo")
+    allowed_eras = [norm(item) for item in brief.get("eras", [])]
+    if allowed_eras and norm(idea["era"]) not in allowed_eras:
+        raise HardFail("la época no está permitida")
     if idea.get("object_role") != "mechanism":
         raise HardFail("el objeto es decorativo; debe ser el mecanismo de la regla")
     object_tokens = [token for token in norm(idea["object"]).split() if len(token) >= 4]
