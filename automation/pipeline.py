@@ -380,8 +380,9 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     script["word_count"] = count_words(script["script"])
     memory.artifact(run_id, "script_final", {"version": version, **script})
 
-    production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
-                  "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet, monster_design), False)
+    production = ({"storyboard": [{"scene": index, "camera": "vertical 9:16", "visual": scene["visual"], "sound": "ambiente", "text": scene["text"], "design_refs": ["cuerpo_del_objeto"]} for index, scene in enumerate(beat_sheet["scenes"], start=1)],
+                   "roblox_tasks": monster_design["roblox_build_plan"], "audio_notes": "Ambiente sin música con letra.", "cta": script.get("cta", "")}
+                  if dry else ask(client, production_prompt(script, winner, beat_sheet, monster_design), False))
     try:
         validate_production(production, expected_scenes=len(beat_sheet["scenes"]))
     except HardFail as exc:
