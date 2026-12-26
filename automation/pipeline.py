@@ -37,7 +37,7 @@ DB_PATH = ROOT / "data" / "wizzard404.sqlite3"
 SYSTEM = """Eres un agente de Wizzard 404, canal de Shorts de terror psicológico y misterio en Roblox.
 La fórmula es objeto cotidiano + costumbre del pueblo + una única regla rompible + un monstruo
 original. El avatar lleva gorro azul oscuro, sudadera gris, pantalón negro y zapatillas blancas.
-No uses magia épica, leyendas famosas, gore, armas, sangre, violencia gráfica, deformación corporal, asfixia ni otros creadores.
+No uses magia épica, leyendas famosas, gore, armas, sangre, violencia gráfica, deformación corporal, asfixia, inventario, servidores, chat, Robux, cuentas, expulsiones ni otros creadores.
 Devuelve únicamente el JSON solicitado, sin Markdown ni explicaciones."""
 
 
@@ -147,10 +147,10 @@ def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
     objects = ["cesta de mimbre", "reloj de pared", "llave oxidada", "tinaco", "perro callejero"]
     return {
         "id": f"dry-{index}-{uuid.uuid4().hex[:8]}", "title": f"La regla de la {objects[index - 1]}",
-        "object": objects[index - 1], "object_role": "mechanism", "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
+        "object": objects[index - 1], "object_role": "mechanism", "era": "actual", "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
         "rule": f"Si dejas {objects[index - 1]} mirando a la puerta, no vuelvas a mirarlo hasta salir de la tienda",
         "monster": {"name": f"El Vigía {index}", "behavior": "aparece solo en el reflejo", "voice_line": None},
-        "location": brief.get("required_location", "la tienda del mapa fijo"),
+        "location": (brief.get("allowed_locations") or ["la tienda del mapa fijo"])[0],
         "visual_clue": "el objeto cambia de orientación cuando Wizzard mira a cámara",
         "consequence": "cada vez que se rompe la regla, una silueta ocupa un lugar más cercano",
         "family": f"dry-{index}", "production_note": "se puede construir con piezas básicas de Roblox",
@@ -251,10 +251,10 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
     def generate(index: int, source: str, instruction: str) -> tuple[str, Any]:
         prompt = f"""Devuelve EXACTAMENTE UN objeto JSON, nunca una lista:
 {{"id":"...","title":"...","object":"un solo objeto","object_role":"mechanism","custom":"...","rule":"una sola regla condicional",
-"monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"{brief.get('required_location','la tienda del mapa fijo')}",
+"monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"elige una localización permitida","era":"elige una época permitida",
 "visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
 {instruction}
-El objeto debe ser el mecanismo: la regla debe nombrarlo o interactuar con él y contener una acción concreta. No uses Robux ni Bloxburg. No uses referencias como "algo", "cosas" o "el primer objeto".
+El objeto debe ser el mecanismo: la regla debe nombrarlo o interactuar con él y contener una acción concreta. Elige una localización y una época de las listas del brief. La historia es cinematográfica, no un juego: no uses inventario, servidor, chat, Robux, cuentas, expulsiones ni misiones. No uses referencias como "algo", "cosas" o "el primer objeto".
 Brief: {json.dumps(brief, ensure_ascii=False)}"""
         return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
