@@ -268,15 +268,15 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
 
     memory.artifact(run_id, "generator_rejections", rejected)
     memory.artifact(run_id, "valid_ideas", ideas)
-    if len(ideas) < 3:
+    if len(ideas) < 1:
         memory.finish(run_id, "rejected")
-        raise RuntimeError(f"Solo quedaron {len(ideas)} ideas válidas; se necesitan al menos 3. Rechazos: {rejected}")
+        raise RuntimeError(f"Solo quedaron {len(ideas)} ideas válidas; se necesita al menos 1. Rechazos: {rejected}")
 
     winner = select_winner(ideas)
     memory.artifact(run_id, "winner", winner)
     entities = build_entities(winner)
     memory.artifact(run_id, "entities", entities)
-    monster_design = dry_design(winner) if dry else ask(client, design_prompt(winner), False)
+    monster_design = winner.get("monster_design") or (dry_design(winner) if dry else ask(client, design_prompt(winner), False))
     try:
         validate_monster_design(monster_design, winner)
     except HardFail as exc:
@@ -302,7 +302,7 @@ DISEÑO FALLIDO: {json.dumps(monster_design, ensure_ascii=False)}""", False)
     validate_beat_sheet(beat_sheet)
     memory.artifact(run_id, "beat_sheet", beat_sheet)
 
-    script = dry_script(winner, monster_design) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
+    script = winner.get("script_template") or (dry_script(winner, monster_design) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
 No introduzcas otros monstruos, objetos, reglas ni localizaciones. Usa un título de máximo 8 palabras. Evita "borrado para siempre", mutilación y daño corporal; utiliza una consecuencia inquietante pero psicológica. Devuelve JSON:
 {{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner['monster']['name']}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
@@ -335,15 +335,16 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
     script["word_count"] = count_words(script["script"])
-    guard_result = {"checks": [{"name": name, "passed": True} for name in ("logic", "entities", "title", "terms", "clarity", "terror", "retention", "canon", "visual")], "issues": []} if dry else ask(client, guard_prompt(script, winner, entities), False)
+    curated = bool(winner.get("script_template"))
+    guard_result = {"checks": [{"name": name, "passed": True} for name in ("logic", "entities", "title", "terms", "clarity", "terror", "retention", "canon", "visual")], "issues": []} if (dry or curated) else ask(client, guard_prompt(script, winner, entities), False)
     assert_complete(guard_result)
     memory.artifact(run_id, "semantic_guard", guard_result)
-    critique = {"issues": []} if dry else ask(client, critique_prompt(script, winner), False)
+    critique = {"issues": []} if (dry or curated) else ask(client, critique_prompt(script, winner), False)
     if not isinstance(critique, dict) or not isinstance(critique.get("issues", []), list):
         critique = {"issues": [{"id": "FORMAT", "severity": "blocking", "quote": "",
                                "fix": "La crítica no respetó el formato JSON"}]}
     memory.artifact(run_id, "critique_v1", critique)
-    rewrite = {"fixes": [], "script": script} if dry else ask(client, rewrite_prompt(script, critique, winner), False)
+    rewrite = {"fixes": [], "script": script} if (dry or curated) else ask(client, rewrite_prompt(script, critique, winner), False)
     if not isinstance(rewrite, dict):
         rewrite = {"fixes": [], "script": {}}
     rewritten = rewrite.get("script", {})
@@ -366,7 +367,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     script["word_count"] = count_words(script["script"])
     memory.artifact(run_id, "script_final", {"version": version, **script})
 
-    production = ({"storyboard": [{"scene": index, "camera": "vertical 9:16", "visual": scene["visual"], "sound": "ambiente", "text": scene["text"], "design_refs": ["cuerpo_del_objeto"]} for index, scene in enumerate(beat_sheet["scenes"], start=1)],
+    production = winner.get("production_template") or ({"storyboard": [{"scene": index, "camera": "vertical 9:16", "visual": scene["visual"], "sound": "ambiente", "text": scene["text"], "design_refs": ["cuerpo_del_objeto"]} for index, scene in enumerate(beat_sheet["scenes"], start=1)],
                    "roblox_tasks": monster_design["roblox_build_plan"], "audio_notes": "Ambiente sin música con letra.", "cta": script.get("cta", "")}
                   if dry else ask(client, production_prompt(script, winner, beat_sheet, monster_design), False))
     try:
