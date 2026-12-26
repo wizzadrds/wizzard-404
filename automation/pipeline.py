@@ -310,7 +310,15 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
     entities = build_entities(winner)
     memory.artifact(run_id, "entities", entities)
     monster_design = dry_design(winner) if dry else ask(client, design_prompt(winner), False)
-    validate_monster_design(monster_design, winner)
+    try:
+        validate_monster_design(monster_design, winner)
+    except HardFail as exc:
+        if dry:
+            raise
+        monster_design = ask(client, f"""Rediseña este monstruo manteniendo el objeto y la idea, pero corrige obligatoriamente este error: {exc}. No uses sangre, gore, mutilación, asfixia, piel, extremidades, deformación ni daño corporal. Hazlo inquietante mediante silueta, movimiento, sonido, luces y efectos del escenario. Devuelve únicamente la ficha JSON completa.
+IDEA: {json.dumps(winner, ensure_ascii=False)}
+DISEÑO FALLIDO: {json.dumps(monster_design, ensure_ascii=False)}""", False)
+        validate_monster_design(monster_design, winner)
     memory.artifact(run_id, "monster_design", monster_design)
     beat_sheet = fixed_beat_sheet(winner, monster_design)
     validate_beat_sheet(beat_sheet)
