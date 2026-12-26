@@ -14,6 +14,9 @@ def score_idea(idea: dict[str, Any]) -> dict[str, int]:
         "rule_clarity": 15 if len(str(idea.get("rule", ""))) >= 25 else 7,
         "consequence": 15 if len(str(idea.get("consequence", ""))) >= 25 else 7,
         "production": 15 if len(str(idea.get("production_note", ""))) >= 10 else 8,
+        "object_role": 15 if idea.get("object_role") == "mechanism" else 0,
+        "archetype_novelty": 10 if idea.get("continuity", {}).get("archetype") else 5,
+        "consequence_novelty": 10 if idea.get("continuity", {}).get("shape") == "otra" else 5,
     }
     score["total"] = sum(score.values())
     return score
