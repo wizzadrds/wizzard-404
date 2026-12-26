@@ -301,13 +301,21 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
     except HardFail as exc:
         if dry:
             raise
-        script = ask(client, f"""Reescribe este guion manteniendo exactamente la misma idea, monstruo, objeto, regla y localización. Corrige obligatoriamente este error de validación: {exc}. Devuelve solo JSON con 95-105 palabras reales:
+        last_error = exc
+        for attempt in range(2):
+            current_words = count_words(script.get("script", ""))
+            needed = 100 - current_words
+            script = ask(client, f"""Expande este guion sin cambiar monstruo, objeto, regla, localización ni título. Añade aproximadamente {needed} palabras naturales y conserva el tono. Debe quedar entre 95 y 105 palabras reales. Error anterior: {last_error}.
+Devuelve solo JSON:
 {{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner["monster"]["name"]}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
 GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
-        try:
-            validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
-        except HardFail:
-            raise
+            try:
+                validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
+                break
+            except HardFail as retry_error:
+                last_error = retry_error
+        else:
+            raise last_error
     version = save_version(winner["id"], script["script"], None, "draft")
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
