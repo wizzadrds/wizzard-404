@@ -64,6 +64,14 @@ def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: 
         raise HardFail("la localización no coincide con el brief")
     if idea.get("object_role") != "mechanism":
         raise HardFail("el objeto es decorativo; debe ser el mecanismo de la regla")
+    object_tokens = [token for token in norm(idea["object"]).split() if len(token) >= 4]
+    rule_text = norm(idea["rule"])
+    if object_tokens and not any(token in rule_text for token in object_tokens):
+        raise HardFail("la regla no utiliza el objeto como mecanismo")
+    if not re.search(r"\\b(debes|tienes que|no |nunca |jamas )", rule_text):
+        raise HardFail("la regla no contiene una acción concreta")
+    if re.search(r"\\b(primer objeto|algo|cosas|deudas pendientes)\\b", rule_text):
+        raise HardFail("la regla contiene una referencia ambigua")
     if not CONDITION.search(norm(idea["rule"])):
         raise HardFail("la regla no contiene una condición rompible")
     if len(str(idea["consequence"])) < 15:
