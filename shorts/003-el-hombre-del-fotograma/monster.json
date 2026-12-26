@@ -1,0 +1,28 @@
+{
+  "name": "El Hombre del Fotograma",
+  "archetype": "proyeccionista imposible",
+  "family": "observación",
+  "body_source": "antiguo proyeccionista de cine y película de 35 mm",
+  "silhouette": "hombre alto con uniforme gris de 1956, zapatos brillantes y una bobina pequeña entre los dedos",
+  "signature": "su silueta aparece primero dentro de la pantalla y después detrás del cristal de la cabina",
+  "face": "rostro humano completamente visible, sonrisa idéntica a la de Wizzard y ojos que parpadean como una película defectuosa",
+  "movement": "camina con movimientos entrecortados, como si avanzara fotograma a fotograma; se detiene cuando el proyector cambia de plano",
+  "sound": "clic de película, zumbido del proyector y aplausos apagados de una sala vacía",
+  "effect": "las butacas crujen una por una y la pantalla muestra a Wizzard sentado en una butaca que estaba vacía",
+  "object_interaction": "el proyector de 35 mm lo libera cuando alguien ignora el fotograma negro y no rebobina siete veces",
+  "first_reveal": "segundo 20: su silueta aparece dentro de la pantalla detrás de la butaca vacía",
+  "full_reveal": "segundo 30: cruza la pantalla y aparece detrás del cristal de la cabina con el rostro visible",
+  "parts": [
+    "uniforme gris de proyeccionista de 1956",
+    "bobina de película entre los dedos",
+    "sonrisa idéntica a la de Wizzard",
+    "silueta que cambia de pantalla a sala"
+  ],
+  "roblox_visual_plan": [
+    "cine antiguo con marquesina apagada y cabina de proyección",
+    "proyector de 35 mm con bobinas girando",
+    "pantalla que muestra fotogramas negros y una butaca ocupada",
+    "aparición del monstruo mediante cortes de montaje y cambios de luz"
+  ],
+  "production_hours": 2.5
+}
