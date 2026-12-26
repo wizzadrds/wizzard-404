@@ -361,8 +361,8 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
         raise RuntimeError(f"QA rechazó el Short: {qa['failures']}")
 
     memory.artifact(run_id, "qa", qa)
-    memory.finish(run_id, "ready_for_human")
-    result = {"run_id": run_id, "status": "ready_for_human", "brief": brief,
+    memory.finish(run_id, "pending_review")
+    result = {"run_id": run_id, "status": "pending_review", "brief": brief,
               "winner": winner, "entities": entities, "beat_sheet": beat_sheet, "script": script,
               "critique": critique, "production": production, "qa": qa,
               "rejected_generators": rejected}
