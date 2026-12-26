@@ -26,6 +26,7 @@ from continuity import check as continuity_check, fingerprint
 from lexicon import check_terms, validate_title
 from guard import assert_complete
 from monster_designer import design_prompt, dry_design, validate_monster_design, validate_script_uses_design
+from idea_templates import select_templates
 from validators import HardFail, count_words, validate_beat_sheet, validate_idea, validate_script, validate_production
 from qa_deterministic import run_qa
 from versions import save_version
@@ -239,25 +240,8 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
     previous_continuity: list[dict[str, str]] = []
     allowed_terms = brief.get("allowed_terms", [])
 
-    bundles = {
-        "costumbre_rota": "Propón UNA idea basada en una costumbre social rota.",
-        "señal_muda": "Propón UNA idea donde una señal visual o sonora avisa del monstruo.",
-        "objeto_incorrecto": "Propón UNA idea donde un objeto cotidiano se usa de forma incorrecta.",
-        "regla_horaria": "Propón UNA idea basada en una hora o rutina del pueblo.",
-        "mutador": "Propón UNA idea original sin copiar premisas previas.",
-    }
     ideas: list[dict[str, Any]] = []
     rejected: list[dict[str, str]] = []
-
-    def generate(index: int, source: str, instruction: str) -> tuple[str, Any]:
-        prompt = f"""Devuelve EXACTAMENTE UN objeto JSON, nunca una lista:
-{{"id":"...","title":"...","object":"un solo objeto","object_role":"mechanism","custom":"...","rule":"una sola regla condicional",
-"monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"un lugar coherente del pueblo","era":"una época coherente",
-"visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
-{instruction}
-El objeto debe ser el mecanismo: la regla debe nombrarlo o interactuar con él y contener una acción concreta. Inventa cualquier localización que tenga sentido dentro del pueblo y de la época; los ejemplos del brief no son una lista cerrada. La historia es cinematográfica, no un juego: no uses inventario, servidor, chat, Robux, cuentas, expulsiones ni misiones. No uses referencias como "algo", "cosas" o "el primer objeto".
-Brief: {json.dumps(brief, ensure_ascii=False)}"""
-        return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
     def register_candidate(value: dict[str, Any], source: str) -> None:
         value["created_by"] = source
@@ -272,33 +256,15 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
         value["continuity"] = fingerprint(value)
         value["score"] = score_idea(value)
         ideas.append(value)
-        memory.idea(run_id, value, "candidate")
+        memory.idea(run_id, value, "curated_candidate")
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [pool.submit(generate, index, source, instruction)
-                for index, (source, instruction) in enumerate(bundles.items(), start=1)]
-        for job in as_completed(jobs):
-            source, value = job.result()
-            if isinstance(value, list):
-                rejected.append({"source": source, "reason": "devolvió una lista, no una idea"})
-                continue
-            try:
-                register_candidate(value, source)
-            except (HardFail, KeyError, TypeError) as exc:
-                if dry:
-                    rejected.append({"source": source, "reason": str(exc)})
-                    continue
-                try:
-                    repaired = ask(client, f"""Corrige esta idea y devuelve un único objeto JSON.
-El validador la rechazó por: {exc}
-El objeto debe ser el mecanismo de la regla, la regla debe mencionar el objeto y una acción concreta.
-No uses Robux, Bloxburg ni referencias ambiguas. Mantén la tienda del mapa fijo.
-IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
-                    if isinstance(repaired, list):
-                        raise HardFail("la reparación devolvió una lista")
-                    register_candidate(repaired, source)
-                except (HardFail, KeyError, TypeError) as repair_exc:
-                    rejected.append({"source": source, "reason": f"{exc}; reparación: {repair_exc}"})
+    # Las premisas base son curadas; Gemini ya no decide el concepto.
+    for value in select_templates(5):
+        try:
+            register_candidate(value, "curated_template")
+        except (HardFail, KeyError, TypeError) as exc:
+            rejected.append({"source": value.get("id", "template"), "reason": str(exc)})
+
 
     memory.artifact(run_id, "generator_rejections", rejected)
     memory.artifact(run_id, "valid_ideas", ideas)
