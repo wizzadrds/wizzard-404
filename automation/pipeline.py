@@ -216,7 +216,7 @@ CRÍTICA: {json.dumps(critique, ensure_ascii=False)}"""
 
 
 def production_prompt(script: dict[str, Any], winner: dict[str, Any], beat_sheet: dict[str, Any]) -> str:
-    return f"""Crea producción para ESTE guion, sin inventar monstruos, reglas, objetos o conceptos. Cada visual debe ser una frase breve y grabable, sin copiar el guion completo. Cada texto en pantalla debe tener como máximo 5 palabras. No pongas el CTA dentro de storyboard.text; devuélvelo en un campo separado llamado cta. Devuelve:
+    return f"""Crea producción para ESTE guion, sin inventar monstruos, reglas, objetos o conceptos. Sin sangre, mutilación ni daño corporal. Cada visual debe ser una frase breve y grabable, sin copiar el guion completo. Cada texto en pantalla debe tener como máximo 5 palabras. No pongas el CTA dentro de storyboard.text; devuélvelo en un campo separado llamado cta. Devuelve:
 {{"storyboard":[{{"scene":1,"camera":"...","visual":"...","sound":"...","text":"máximo cinco palabras"}}],
 "roblox_tasks":["..."],"audio_notes":"...","cta":"máximo cinco palabras"}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
@@ -310,7 +310,7 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "beat_sheet", beat_sheet)
 
     script = dry_script(winner) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
-No introduzcas otros monstruos, objetos, reglas ni localizaciones. Usa un título de máximo 8 palabras. Evita "borrado para siempre"; utiliza una consecuencia inquietante pero psicológica. Devuelve JSON:
+No introduzcas otros monstruos, objetos, reglas ni localizaciones. Usa un título de máximo 8 palabras. Evita "borrado para siempre", mutilación y daño corporal; utiliza una consecuencia inquietante pero psicológica. Devuelve JSON:
 {{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner['monster']['name']}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
     try:
