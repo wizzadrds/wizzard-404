@@ -152,17 +152,25 @@ def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fixed_beat_sheet() -> dict[str, Any]:
+def fixed_beat_sheet(winner: dict[str, Any]) -> dict[str, Any]:
+    obj = winner["object"]
+    rule = winner["rule"]
+    monster = winner["monster"]["name"]
+    clue = winner["visual_clue"]
+    consequence = winner["consequence"]
     scenes = [
-        (0, 3, "Hook", True), (3, 12, "Costumbre y regla", False),
-        (12, 20, "Pista fugaz", True), (20, 30, "Ruptura", False),
-        (30, 37, "Consecuencia sugerida", False), (37, 40, "Loop y CTA", False),
+        (0, 3, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "¿Qué ocurre?"),
+        (3, 12, "Costumbre y regla", False, f"Se muestra la costumbre y la regla: {rule}", "Regla del pueblo"),
+        (12, 20, "Pista fugaz", True, clue, "NO LO HAGAS"),
+        (20, 30, "Ruptura", False, f"El avatar rompe la regla colocando la moneda sobre {obj}.", "Demasiado tarde"),
+        (30, 37, "Consecuencia sugerida", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", ""),
+        (37, 40, "Loop y CTA", False, "Mismo encuadre del inicio, pero el objeto ha cambiado de posición.", "¿Lo harías?"),
     ]
     return {"duration_seconds": 40, "scenes": [
-        {"start": start, "end": end, "name": name,
-         "clue": clue, "visual": "Plano Roblox coherente con la idea",
-         "voiceover": "", "sound": "ambiente de tensión", "text": ""}
-        for start, end, name, clue in scenes
+        {"start": start, "end": end, "name": name, "clue": has_clue,
+         "visual": visual, "voiceover": "", "sound": "ambiente de tensión",
+         "text": text}
+        for start, end, name, has_clue, visual, voiceover, text in scenes
     ]}
 
 
@@ -257,7 +265,7 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
 
     winner = select_winner(ideas)
     memory.artifact(run_id, "winner", winner)
-    beat_sheet = fixed_beat_sheet()
+    beat_sheet = fixed_beat_sheet(winner)
     validate_beat_sheet(beat_sheet)
     memory.artifact(run_id, "beat_sheet", beat_sheet)
 
@@ -311,6 +319,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     if rewritten["script"] != script["script"]:
         version = save_version(winner["id"], rewritten["script"], version, "fix:blocking")
     script = rewritten
+    script["word_count"] = count_words(script["script"])
     memory.artifact(run_id, "script_final", {"version": version, **script})
 
     production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
