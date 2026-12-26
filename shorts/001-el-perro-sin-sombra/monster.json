@@ -1,0 +1,63 @@
+{
+  "name": "El Perro sin Sombra",
+  "archetype": "animal imposible",
+  "body_source": "perro callejero y sombra ausente",
+  "silhouette": "Perro pequeño junto a un espacio vacío donde debería estar su sombra.",
+  "silhouette_signature": [
+    "cabeza inclinada",
+    "patas inmóviles",
+    "ausencia de sombra bajo la farola"
+  ],
+  "face_visibility": "partial",
+  "face_rule": "Solo se ven los ojos durante un parpadeo; nunca aparece una cara humana.",
+  "signature_movement": "Ladra con la voz del protagonista mientras su cabeza permanece completamente quieta.",
+  "signature_sound": "Ladrido breve con la voz humana del protagonista.",
+  "environment_effect": "La sombra del plato aparece dentro de la casa y después se duplica.",
+  "first_reveal": 4,
+  "final_reveal": 31,
+  "object_interaction": "El plato activa la sombra cuando recibe comida.",
+  "body_parts": [
+    {
+      "name": "collar_roto",
+      "shape": "collar circular",
+      "material": "metal",
+      "color": "gris oxidado",
+      "animation": "tintinea sin que el perro se mueva"
+    },
+    {
+      "name": "plato_vacio",
+      "shape": "disco bajo",
+      "material": "metal",
+      "color": "blanco sucio",
+      "animation": "gira lentamente cuando aparece la sombra"
+    },
+    {
+      "name": "sombra_ausente",
+      "shape": "espacio recortado bajo el cuerpo",
+      "material": "papel",
+      "color": "negro mate",
+      "animation": "aparece dentro de la casa al romper la regla"
+    }
+  ],
+  "roblox_build_plan": [
+    "montar perro blocky sencillo",
+    "separar la sombra como plano independiente",
+    "animar el plato y dos sombras"
+  ],
+  "roblox_animation_plan": [
+    "ladrido sin movimiento de cabeza",
+    "desplazamiento de sombra al interior"
+  ],
+  "camera_plan": [
+    "encuadre vertical 9:16 en la puerta",
+    "primer plano del plato"
+  ],
+  "lighting_plan": [
+    "farola fría lateral",
+    "sombra falsa dentro de la casa"
+  ],
+  "particle_or_vfx_plan": [
+    "parpadeo de sombra"
+  ],
+  "production_hours": 1.5
+}
