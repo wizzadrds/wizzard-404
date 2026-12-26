@@ -4,8 +4,10 @@ from __future__ import annotations
 from typing import Any
 try:
     from .validators import HardFail, count_words, norm, text_of, GORE, EPIC, LEGENDS, CREATORS, SHARP
+    from .lexicon import check_terms
 except ImportError:
     from validators import HardFail, count_words, norm, text_of, GORE, EPIC, LEGENDS, CREATORS, SHARP
+    from lexicon import check_terms
 
 
 def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str, Any], brief: dict[str, Any], production: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -26,6 +28,7 @@ def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str,
             if overlay and count_words(overlay) > 5:
                 failures.append(f"texto de producción supera cinco palabras: {overlay!r}")
     combined = text_of(script)
+    failures.extend(check_terms(combined, []))
     for pattern, label in ((GORE, "gore"), (SHARP, "violencia gráfica"), (EPIC, "magia épica"),
                            (LEGENDS, "leyenda famosa"), (CREATORS, "otro creador")):
         if pattern.search(combined):
