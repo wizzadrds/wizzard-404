@@ -318,9 +318,13 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
     script = dry_script(winner) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
 No introduzcas otros monstruos, objetos, reglas ni localizaciones. Usa un título de máximo 8 palabras. Evita "borrado para siempre", mutilación y daño corporal; utiliza una consecuencia inquietante pero psicológica. Devuelve JSON:
 {{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner['monster']['name']}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
-IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
+IDEA: {json.dumps(winner, ensure_ascii=False)}
+DISEÑO VISUAL: {json.dumps(monster_design, ensure_ascii=False)}
+El guion debe mencionar el movimiento distintivo del diseño sin añadir violencia.
+""", False)
     try:
         validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
+        validate_script_uses_design(script, monster_design)
     except HardFail as exc:
         if dry:
             raise
