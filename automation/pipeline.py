@@ -265,7 +265,15 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
 No introduzcas otros monstruos, objetos, reglas ni localizaciones. Devuelve JSON:
 {{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner['monster']['name']}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
-    validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
+    try:
+        validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
+    except HardFail as exc:
+        if dry:
+            raise
+        script = ask(client, f"""Reescribe este guion manteniendo exactamente la misma idea, monstruo, objeto, regla y localización. Corrige obligatoriamente este error de validación: {exc}. Devuelve solo JSON con 95-105 palabras reales:
+{{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner["monster"]["name"]}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
+GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
+        validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
     version = save_version(winner["id"], script["script"], None, "draft")
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
