@@ -21,7 +21,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from scoring import score_idea, select_winner
-from validators import HardFail, validate_beat_sheet, validate_idea, validate_script
+from validators import HardFail, count_words, validate_beat_sheet, validate_idea, validate_script, validate_production
 from qa_deterministic import run_qa
 from versions import save_version
 
@@ -171,10 +171,11 @@ def dry_script(winner: dict[str, Any]) -> dict[str, Any]:
             "on_screen_text": ["NO LA MIRES"], "cta": "¿Tú habrías vuelto a mirar?"}
 
 
-def critique_prompt(script: dict[str, Any]) -> str:
+def critique_prompt(script: dict[str, Any], winner: dict[str, Any]) -> str:
     return f"""Devuelve un objeto JSON con esta forma exacta:
 {{"issues":[{{"id":"I1","severity":"blocking|minor","quote":"texto exacto","fix":"corrección concreta"}}]}}
-Analiza solo lógica, claridad, terror, ritmo y coherencia Roblox. Si todo está bien devuelve issues=[].
+Analiza lógica, claridad, terror, ritmo y coherencia Roblox. Comprueba también que cada elemento del guion procede de la idea ganadora y que no introduce conceptos sin relación. Si todo está bien devuelve issues=[].
+IDEA GANADORA: {json.dumps(winner, ensure_ascii=False)}
 GUION: {json.dumps(script, ensure_ascii=False)}"""
 
 
@@ -261,7 +262,7 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
     version = save_version(winner["id"], script["script"], None, "draft")
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
-    critique = {"issues": []} if dry else ask(client, critique_prompt(script), False)
+    script["word_count"] = count_words(script["script"])\n    critique = {"issues": []} if dry else ask(client, critique_prompt(script, winner), False)
     if not isinstance(critique, dict) or not isinstance(critique.get("issues", []), list):
         critique = {"issues": [{"id": "FORMAT", "severity": "blocking", "quote": "",
                                "fix": "La crítica no respetó el formato JSON"}]}
@@ -288,7 +289,16 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
     script = rewritten
     memory.artifact(run_id, "script_final", {"version": version, **script})
 
-    qa = run_qa(script, beat_sheet, winner, brief)
+    production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
+                  "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet), False)
+    try:
+        validate_production(production)
+    except HardFail as exc:
+        memory.artifact(run_id, "production_rejection", {"error": str(exc), "production": production})
+        memory.finish(run_id, "rejected")
+        raise RuntimeError(f"Producción rechazada: {exc}") from exc
+    memory.artifact(run_id, "production", production)
+    qa = run_qa(script, beat_sheet, winner, brief, production)
     if not qa["passed"]:
         memory.artifact(run_id, "qa", qa)
         memory.finish(run_id, "rejected")
@@ -296,9 +306,6 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
         (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         raise RuntimeError(f"QA rechazó el Short: {qa['failures']}")
 
-    production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
-                  "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet), False)
-    memory.artifact(run_id, "production", production)
     memory.artifact(run_id, "qa", qa)
     memory.finish(run_id, "ready_for_human")
     result = {"run_id": run_id, "status": "ready_for_human", "brief": brief,
