@@ -13,7 +13,7 @@ MATERIALS = ("plastico", "metal", "madera", "tela", "papel", "vidrio", "goma", "
 
 def design_prompt(idea: dict[str, Any]) -> str:
     return f"""Diseña SOLO la ficha visual JSON de un monstruo construible en Roblox Studio.
-No escribas un guion. El cuerpo debe construirse usando el objeto central como material o piezas.
+No escribas un guion. El objeto central debe conectar con el diseño, pero no tiene que ser literalmente el material del cuerpo: puede ser el mecanismo, el disparador o la anomalía visual.
 Devuelve exactamente:
 {{"name":"...","archetype":"...","body_source":"{idea["object"]}",
 "silhouette":"25-200 caracteres","silhouette_signature":["rasgo medible","otro rasgo"],
@@ -85,8 +85,11 @@ def validate_monster_design(design: dict[str, Any], idea: dict[str, Any]) -> Non
         raise HardFail(f"diseño sin campos: {', '.join(missing)}")
     if norm(design["name"]) != norm(idea["monster"]["name"]):
         raise HardFail("nombre del diseño no coincide con el monstruo ganador")
-    if norm(design["body_source"]) != norm(idea["object"]):
-        raise HardFail("body_source no coincide con el objeto ganador")
+    object_tokens = [token for token in norm(idea["object"]).split() if len(token) >= 4]
+    source_text = norm(design["body_source"])
+    interaction_text = norm(design.get("object_interaction", ""))
+    if object_tokens and not any(token in source_text or token in interaction_text for token in object_tokens):
+        raise HardFail("el diseño no está conectado al objeto mecanismo")
     if any(bad in norm(design["archetype"]) or bad in norm(design["silhouette"]) for bad in GENERIC):
         raise HardFail("silueta o arquetipo genérico")
     if len(design["silhouette_signature"]) < 2:
