@@ -17,15 +17,33 @@ Pendiente de revisión humana.
 
 ## Regla
 
-Si colocas comida en el plato para alimentar al perro callejero, la sombra entra en tu casa. Si lo alimentas con la mano, nunca digas tu nombre.
+Nunca le des comida en un plato. Si quieres alimentarlo, debe ser con la mano y no puedes decir tu nombre.
 
 ## Giro
 
-La sombra desaparece cuando Wizzard alimenta al perro con la mano, pero el perro aprende su voz y ladra con ella.
+Dar comida con la mano hace desaparecer la sombra, pero el perro aprende la voz de Wizzard.
 
 ## Guion para Joan
 
-En mi pueblo hay una regla sobre los perros sin sombra: nunca les pongas comida en un plato. Mi vecino dijo que, si quería alimentarlo, debía hacerlo con la mano y jamás decir mi nombre. No le hice caso. Dejé un plato en la puerta. El perro no tocó la comida, pero una sombra apareció dentro de mi casa. Entonces escuché mi nombre detrás de mí. Le di un trozo con la mano y la sombra desapareció. Pensé que estaba a salvo, hasta que el perro empezó a ladrar con mi propia voz. Mira el plato otra vez. Ahora hay dos sombras.
+En mi pueblo hay una regla sobre los perros sin sombra: nunca les pongas comida en un plato.
+
+Mi vecino me dijo que, si quería alimentarlo, tenía que hacerlo con la mano… y jamás decir mi nombre.
+
+No le hice caso.
+
+Dejé un plato en la puerta.
+
+El perro no tocó la comida, pero una sombra apareció dentro de mi casa.
+
+Entonces escuché mi nombre detrás de mí.
+
+Le di un trozo con la mano y la sombra desapareció.
+
+Pensé que estaba a salvo… hasta que el perro empezó a ladrar con mi propia voz.
+
+Mira el plato otra vez.
+
+Ahora hay dos sombras.
 
 ## Texto en pantalla
 
@@ -37,5 +55,5 @@ En mi pueblo hay una regla sobre los perros sin sombra: nunca les pongas comida 
 
 ## Archivos del episodio
 
-- [Ficha del monstruo](./monster.json)
-- [Producción y storyboard](./production.md)
+- [Ficha del monstruo](./001-el-perro-sin-sombra/monster.json)
+- [Producción y storyboard](./001-el-perro-sin-sombra/production.md)
