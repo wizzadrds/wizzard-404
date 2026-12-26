@@ -245,7 +245,7 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
     memory.artifact(run_id, "valid_ideas", ideas)
     if len(ideas) < 3:
         memory.finish(run_id, "rejected")
-        raise RuntimeError(f"Solo quedaron {len(ideas)} ideas válidas; se necesitan al menos 3")
+        raise RuntimeError(f"Solo quedaron {len(ideas)} ideas válidas; se necesitan al menos 3. Rechazos: {rejected}")
 
     winner = select_winner(ideas)
     memory.artifact(run_id, "winner", winner)
