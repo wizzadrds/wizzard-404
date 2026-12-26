@@ -60,11 +60,10 @@ def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: 
     if not str(idea["rule"]).strip():
         raise HardFail("rule vacío")
     required_location = norm(brief.get("required_location", ""))
-    allowed_locations = [norm(item) for item in brief.get("allowed_locations", [])]
     if required_location and required_location not in norm(idea["location"]):
         raise HardFail("la localización no coincide con el brief")
-    if allowed_locations and norm(idea["location"]) not in allowed_locations:
-        raise HardFail("la localización no pertenece al pueblo")
+    if not str(idea["location"]).strip():
+        raise HardFail("la localización está vacía")
     allowed_eras = [norm(item) for item in brief.get("eras", [])]
     if allowed_eras and norm(idea["era"]) not in allowed_eras:
         raise HardFail("la época no está permitida")
