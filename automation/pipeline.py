@@ -223,6 +223,8 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
     memory = Memory()
     memory.run(run_id, brief)
     recent_families: list[str] = []
+    previous_continuity: list[dict[str, str]] = []
+    allowed_terms = brief.get("allowed_terms", [])
 
     bundles = {
         "costumbre_rota": "Propón UNA idea basada en una costumbre social rota.",
@@ -254,6 +256,14 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
             try:
                 value["created_by"] = source
                 validate_idea(value, brief, recent_families)
+                term_errors = check_terms(json.dumps(value, ensure_ascii=False), allowed_terms)
+                term_errors.extend(validate_title(value["title"], value, allowed_terms))
+                if term_errors:
+                    raise HardFail("; ".join(sorted(set(term_errors))))
+                continuity_errors = continuity_check(value, previous_continuity)
+                if continuity_errors:
+                    raise HardFail("; ".join(continuity_errors))
+                value["continuity"] = fingerprint(value)
                 value["score"] = score_idea(value)
                 ideas.append(value)
                 memory.idea(run_id, value, "candidate")
