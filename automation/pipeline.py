@@ -179,11 +179,11 @@ def fixed_beat_sheet(winner: dict[str, Any], design: dict[str, Any]) -> dict[str
     ]}
 
 
-def dry_script(winner: dict[str, Any]) -> dict[str, Any]:
+def dry_script(winner: dict[str, Any], design: dict[str, Any]) -> dict[str, Any]:
     text = ("En mi pueblo hay una regla para la tienda: nunca dejes la cesta mirando a la puerta. "
             "Yo pensé que era una costumbre absurda, hasta que la cesta cambió de sitio mientras hablaba. "
-            "Primero apareció detrás del mostrador. Después estaba junto a la entrada. La tercera vez que la miré, "
-            "el reflejo mostró una silueta que no estaba allí. Rompí la regla para comprobarlo y todas las luces "
+            "Primero apareció detrás del mostrador. Después estaba junto a la entrada. La tercera vez que la miré, se inclinó contra la gravedad. "
+            "El reflejo mostró una silueta que no estaba allí. Rompí la regla para comprobarlo y todas las luces "
             "se apagaron. Salí caminando, pero escuché la cesta arrastrándose detrás de mí. En el último plano "
             "seguía dentro de la tienda, mirando a la puerta. ¿Tú habrías vuelto a mirar?")
     return {"title": winner["title"], "duration_seconds": 40, "word_count": 100,
@@ -316,7 +316,7 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
     validate_beat_sheet(beat_sheet)
     memory.artifact(run_id, "beat_sheet", beat_sheet)
 
-    script = dry_script(winner) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
+    script = dry_script(winner, monster_design) if dry else ask(client, f"""Escribe un único guion de 95-105 palabras para esta idea.
 No introduzcas otros monstruos, objetos, reglas ni localizaciones. Usa un título de máximo 8 palabras. Evita "borrado para siempre", mutilación y daño corporal; utiliza una consecuencia inquietante pero psicológica. Devuelve JSON:
 {{"title":"...","duration_seconds":40,"word_count":0,"monster":"{winner['monster']['name']}","script":"...","on_screen_text":["máximo cinco palabras"],"cta":"..."}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
