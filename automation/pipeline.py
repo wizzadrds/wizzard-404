@@ -218,12 +218,13 @@ GUION: {json.dumps(script, ensure_ascii=False)}
 CRÍTICA: {json.dumps(critique, ensure_ascii=False)}"""
 
 
-def production_prompt(script: dict[str, Any], winner: dict[str, Any], beat_sheet: dict[str, Any]) -> str:
-    return f"""Crea producción para ESTE guion, sin inventar monstruos, reglas, objetos o conceptos. Sin sangre, mutilación ni daño corporal. Cada visual debe ser una frase breve y grabable, sin copiar el guion completo. Cada texto en pantalla debe tener como máximo 5 palabras. No pongas el CTA dentro de storyboard.text; devuélvelo en un campo separado llamado cta. Devuelve:
+def production_prompt(script: dict[str, Any], winner: dict[str, Any], beat_sheet: dict[str, Any], design: dict[str, Any]) -> str:
+    return f"""Crea producción para ESTE guion y ESTA ficha visual, sin inventar monstruos, reglas, objetos o conceptos. Incluye design_refs con nombres de partes del diseño cuando el monstruo sea visible. Sin sangre, mutilación ni daño corporal. Cada visual debe ser una frase breve y grabable, sin copiar el guion completo. Cada texto en pantalla debe tener como máximo 5 palabras. No pongas el CTA dentro de storyboard.text; devuélvelo en un campo separado llamado cta. Devuelve:
 {{"storyboard":[{{"scene":1,"camera":"...","visual":"...","sound":"...","text":"máximo cinco palabras"}}],
 "roblox_tasks":["..."],"audio_notes":"...","cta":"máximo cinco palabras"}}
 IDEA: {json.dumps(winner, ensure_ascii=False)}
 BEAT SHEET: {json.dumps(beat_sheet, ensure_ascii=False)}
+DISEÑO VISUAL: {json.dumps(design, ensure_ascii=False)}
 GUION: {json.dumps(script, ensure_ascii=False)}"""
 
 
@@ -380,7 +381,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "script_final", {"version": version, **script})
 
     production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
-                  "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet), False)
+                  "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet, monster_design), False)
     try:
         validate_production(production, expected_scenes=len(beat_sheet["scenes"]))
     except HardFail as exc:
@@ -399,7 +400,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "qa", qa)
     memory.finish(run_id, "pending_review")
     result = {"run_id": run_id, "status": "pending_review", "brief": brief,
-              "winner": winner, "entities": entities, "beat_sheet": beat_sheet, "script": script,
+              "winner": winner, "entities": entities, "monster_design": monster_design, "beat_sheet": beat_sheet, "script": script,
               "critique": critique, "production": production, "qa": qa,
               "rejected_generators": rejected}
     (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
