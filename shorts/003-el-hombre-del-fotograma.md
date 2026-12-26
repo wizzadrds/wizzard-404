@@ -12,7 +12,7 @@ Pendiente de revisión humana.
 - **Objeto/mecanismo:** proyector de película de 35 mm.
 - **Monstruo:** El Hombre del Fotograma.
 - **Duración:** 40 segundos.
-- **Voz:** Joan — Deep Mystery & Warm.
+- **Voz:** Brian — Social Media.
 - **Formato:** vertical 9:16.
 
 ## Regla
@@ -23,7 +23,7 @@ Si el proyector muestra un fotograma completamente negro con una butaca vacía, 
 
 Wizzard no rebobina. En el siguiente fotograma, la butaca ya no está vacía: aparece él mismo sentado, aunque sigue de pie junto al proyector.
 
-## Guion para Joan
+## Guion para Brian
 
 En el cine antiguo de mi pueblo, las películas nunca terminaban después de medianoche.
 
@@ -63,3 +63,4 @@ El primer plano muestra la bobina girando lentamente. El último vuelve a la mis
 
 - [Ficha del monstruo](./003-el-hombre-del-fotograma/monster.json)
 - [Producción y storyboard](./003-el-hombre-del-fotograma/production.md)
+- [Narración para Brian](./003-el-hombre-del-fotograma/elevenlabs.md)
