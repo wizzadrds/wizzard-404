@@ -24,9 +24,10 @@ python automation\pipeline.py --brief automation\brief.example.json
 ```
 
 El pipeline genera cinco propuestas independientes, rechaza las que incumplen el
-canon, selecciona una sola, crea un beat sheet fijo de 40 segundos, valida un
-guion de 95-105 palabras, ejecuta crítica y reescritura obligatoria, y pasa QA
-determinista antes de crear la producción.
+canon, selecciona una sola, registra sus entidades, comprueba continuidad y léxico,
+crea cuatro beats de 40 segundos, valida un guion de 95-105 palabras, ejecuta
+guardián semántico, crítica y reescritura obligatoria, y pasa QA determinista
+antes de crear la producción.
 
 ## Archivos principales
 
@@ -44,8 +45,8 @@ Cada ejecución crea:
 runs/<run_id>/result.json
 ```
 
-Estados posibles: `ready_for_human` o `rejected`. Un Short rechazado no se
-publica ni se considera terminado.
+Estados posibles: `pending_review` o `rejected`. `pending_review` exige revisión
+humana antes de aprobar o producir el vídeo. Un Short rechazado no se publica.
 
 ## Alternativa local gratuita: Ollama
 
