@@ -8,7 +8,7 @@ except ImportError:
     from validators import HardFail, count_words, norm, text_of, GORE, EPIC, LEGENDS, CREATORS, SHARP
 
 
-def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str, Any], brief: dict[str, Any]) -> dict[str, Any]:
+def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str, Any], brief: dict[str, Any], production: dict[str, Any] | None = None) -> dict[str, Any]:
     failures: list[str] = []
     words = count_words(script.get("script", ""))
     if not 95 <= words <= 105:
@@ -20,8 +20,7 @@ def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str,
         failures.append("falta pista antes del segundo 8")
     if norm(script.get("monster")) != norm(winner.get("monster", {}).get("name")):
         failures.append("monstruo del guion distinto al ganador")
-    combined = text_of(script)
-    for pattern, label in ((GORE, "gore"), (SHARP, "violencia gráfica"), (EPIC, "magia épica"),
+    if production is not None:\n        for scene in production.get("storyboard", []) if isinstance(production, dict) else []:\n            overlay = scene.get("text", "") if isinstance(scene, dict) else ""\n            if overlay and count_words(overlay) > 5:\n                failures.append(f"texto de producción supera cinco palabras: {overlay!r}")\n    combined = text_of(script)\n    for pattern, label in ((GORE, "gore"), (SHARP, "violencia gráfica"), (EPIC, "magia épica"),
                            (LEGENDS, "leyenda famosa"), (CREATORS, "otro creador")):
         if pattern.search(combined):
             failures.append(label)
