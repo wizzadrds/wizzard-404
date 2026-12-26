@@ -25,6 +25,7 @@ from entities import build as build_entities
 from continuity import check as continuity_check, fingerprint
 from lexicon import check_terms, validate_title
 from guard import assert_complete
+from monster_designer import design_prompt, dry_design, validate_monster_design, validate_script_uses_design
 from validators import HardFail, count_words, validate_beat_sheet, validate_idea, validate_script, validate_production
 from qa_deterministic import run_qa
 from versions import save_version
@@ -156,17 +157,19 @@ def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fixed_beat_sheet(winner: dict[str, Any]) -> dict[str, Any]:
+def fixed_beat_sheet(winner: dict[str, Any], design: dict[str, Any]) -> dict[str, Any]:
     obj = winner["object"]
     rule = winner["rule"]
     monster = winner["monster"]["name"]
     clue = winner["visual_clue"]
     consequence = winner["consequence"]
+    signature = design["signature_movement"]
+    parts = ", ".join(part["name"] for part in design["body_parts"][:2])
     scenes = [
         (0, 5, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "", "¿Qué ocurre?"),
         (5, 15, "Costumbre y regla", False, f"Se muestra la costumbre. Regla resumida: {rule.split(",")[0]}.", "", "Regla del pueblo"),
-        (15, 28, "Ruptura y pista", True, f"{clue} El avatar realiza la acción prohibida mientras la caja sigue en silencio.", "", "NO LO HAGAS"),
-        (28, 40, "Consecuencia y loop", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", "", "¿Lo harías?"),
+        (15, 28, "Ruptura y pista", True, f"{clue} El avatar rompe la regla; se mueve {signature}.", "", "NO LO HAGAS"),
+        (28, 40, "Consecuencia y loop", False, f"{monster} revela {parts}; {signature}. Consecuencia: {consequence}", "", "¿Lo harías?"),
     ]
     return {"duration_seconds": 40, "scenes": [
         {"start": start, "end": end, "name": name, "clue": has_clue,
@@ -305,7 +308,10 @@ IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "winner", winner)
     entities = build_entities(winner)
     memory.artifact(run_id, "entities", entities)
-    beat_sheet = fixed_beat_sheet(winner)
+    monster_design = dry_design(winner) if dry else ask(client, design_prompt(winner), False)
+    validate_monster_design(monster_design, winner)
+    memory.artifact(run_id, "monster_design", monster_design)
+    beat_sheet = fixed_beat_sheet(winner, monster_design)
     validate_beat_sheet(beat_sheet)
     memory.artifact(run_id, "beat_sheet", beat_sheet)
 
