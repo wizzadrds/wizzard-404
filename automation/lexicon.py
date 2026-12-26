@@ -3,8 +3,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
-CONDITIONAL = {"obby", "robux", "bloxburg"}
-FORBIDDEN = {"bloxburg"}
+CONDITIONAL = set()
+FORBIDDEN = {"inventario", "servidor", "chat", "robux", "bloxburg", "obby", "cuenta", "suspender", "expulsar", "misión", "mision"}
 
 def norm(value: str) -> str:
     text = unicodedata.normalize("NFD", str(value or "").lower())
