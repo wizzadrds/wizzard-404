@@ -147,7 +147,7 @@ def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": f"dry-{index}-{uuid.uuid4().hex[:8]}", "title": f"La regla de la {objects[index - 1]}",
         "object": objects[index - 1], "object_role": "mechanism", "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
-        "rule": "Si dejas el objeto mirando a la puerta, no vuelvas a mirarlo hasta salir de la tienda",
+        "rule": f"Si dejas {objects[index - 1]} mirando a la puerta, no vuelvas a mirarlo hasta salir de la tienda",
         "monster": {"name": f"El Vigía {index}", "behavior": "aparece solo en el reflejo", "voice_line": None},
         "location": brief.get("required_location", "la tienda del mapa fijo"),
         "visual_clue": "el objeto cambia de orientación cuando Wizzard mira a cámara",
