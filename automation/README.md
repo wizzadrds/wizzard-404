@@ -1,41 +1,59 @@
-# Wizzard 404 — Multiagente MVP
+# Wizzard 404 — Pipeline multiagente v2
 
-Este MVP ejecuta el pipeline de Shorts y guarda la memoria en SQLite.
+El pipeline separa propuestas del LLM y decisiones deterministas de Python. Guarda
+cada ejecución en SQLite y deja el resultado para revisión humana.
 
-## Ejecutar en modo simulación
+## Probar sin gastar API
 
-```bash
-python automation/pipeline.py --brief automation/brief.example.json --dry-run
+Desde la raíz del repositorio:
+
+```powershell
+python automation\pipeline.py --brief automation\brief.example.json --dry-run
 ```
 
-## Opción recomendada: Gemini API
+## Ejecutar con Gemini
 
-Gemini ofrece un endpoint compatible con OpenAI. Google AI Studio permite crear una clave y el nivel gratuito tiene límites de cuota.
+Configura todas las variables en la misma ventana de PowerShell:
 
-Configura la clave sin escribirla en GitHub:
-
-```bash
-set GEMINI_API_KEY=tu_clave_local
-set LLM_API_KEY=%GEMINI_API_KEY%
-set LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
-set LLM_MODEL=gemini-2.5-flash
-python automation\\pipeline.py --brief automation\\brief.example.json
+```powershell
+$env:LLM_API_KEY = "TU_CLAVE_DE_GEMINI"
+$env:LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+$env:LLM_MODEL = "gemini-3.5-flash-lite"
+$env:LLM_PROVIDER = "openai"
+python automation\pipeline.py --brief automation\brief.example.json
 ```
 
-En PowerShell usa `$env:...` en lugar de `set`.
+El pipeline genera cinco propuestas independientes, rechaza las que incumplen el
+canon, selecciona una sola, crea un beat sheet fijo de 40 segundos, valida un
+guion de 95-105 palabras, ejecuta crítica y reescritura obligatoria, y pasa QA
+determinista antes de crear la producción.
+
+## Archivos principales
+
+- `validators.py`: reglas duras que no se delegan al LLM.
+- `scoring.py`: puntuación y selección de un único ganador.
+- `qa_deterministic.py`: QA contable.
+- `versions.py`: historial append-only de cada guion.
+- `pipeline.py`: orquestación completa.
+
+## Resultado
+
+Cada ejecución crea:
+
+```text
+runs/<run_id>/result.json
+```
+
+Estados posibles: `ready_for_human` o `rejected`. Un Short rechazado no se
+publica ni se considera terminado.
 
 ## Alternativa local gratuita: Ollama
 
-Instala Ollama y descarga un modelo local. No necesitas API key ni pagar por cada llamada:
-
-```bash
+```powershell
 ollama pull llama3.2:3b
 ollama serve
-python automation/pipeline.py --brief automation/brief.example.json
+$env:LLM_PROVIDER = "ollama"
+$env:LLM_BASE_URL = "http://localhost:11434"
+$env:LLM_MODEL = "llama3.2:3b"
+python automation\pipeline.py --brief automation\brief.example.json
 ```
-
-Para usar Ollama, configura `LLM_PROVIDER=ollama`, `LLM_BASE_URL=http://localhost:11434` y `LLM_MODEL=llama3.2:3b`.
-
-## Proveedor compatible opcional
-
-También puede usarse otro endpoint configurando `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY` y `LLM_MODEL`. El sistema no publica automáticamente: deja los resultados para revisión humana.
