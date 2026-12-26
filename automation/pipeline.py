@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,8 +45,14 @@ class LLMClient:
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.api_key}",
         })
-        with urlopen(request, timeout=120) as response:
-            data = json.loads(response.read().decode())
+        try:
+            with urlopen(request, timeout=120) as response:
+                data = json.loads(response.read().decode())
+        except HTTPError as exc:
+            detail = exc.read().decode(errors="replace")
+            raise RuntimeError(f"API HTTP {exc.code} en {url}: {detail}") from exc
+        except URLError as exc:
+            raise RuntimeError(f"No se pudo conectar con {url}: {exc.reason}") from exc
         return data["message"]["content"] if self.provider == "ollama" else data["choices"][0]["message"]["content"]
 
 
