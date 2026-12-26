@@ -215,17 +215,17 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
     ideas: list[dict[str, Any]] = []
     rejected: list[dict[str, str]] = []
 
-    def generate(source: str, instruction: str) -> tuple[str, Any]:
+    def generate(index: int, source: str, instruction: str) -> tuple[str, Any]:
         prompt = f"""Devuelve EXACTAMENTE UN objeto JSON, nunca una lista:
 {{"id":"...","title":"...","object":"un solo objeto","custom":"...","rule":"una sola regla condicional",
 "monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"{brief.get('required_location','la tienda del mapa fijo')}",
 "visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
 {instruction}
 Brief: {json.dumps(brief, ensure_ascii=False)}"""
-        return source, (dry_idea(len(ideas) + 1, brief) if dry else ask(client, prompt, False))
+        return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [pool.submit(generate, source, instruction) for source, instruction in bundles.items()]
+        jobs = [pool.submit(generate, index, source, instruction)\n                for index, (source, instruction) in enumerate(bundles.items(), start=1)]
         for job in as_completed(jobs):
             source, value = job.result()
             if isinstance(value, list):
