@@ -338,6 +338,7 @@ Devuelve solo JSON:
 GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
             try:
                 validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
+                validate_script_uses_design(script, monster_design)
                 break
             except HardFail as retry_error:
                 last_error = retry_error
