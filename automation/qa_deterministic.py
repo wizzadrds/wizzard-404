@@ -24,7 +24,9 @@ def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str,
         for scene in production.get("storyboard", []) if isinstance(production, dict) else []:
             overlay = scene.get("text", "") if isinstance(scene, dict) else ""
             if overlay and count_words(overlay) > 5:
-                failures.append(f"texto de producción supera cinco palabras: {overlay!r}")\n    combined = text_of(script)\n    for pattern, label in ((GORE, "gore"), (SHARP, "violencia gráfica"), (EPIC, "magia épica"),
+                failures.append(f"texto de producción supera cinco palabras: {overlay!r}")
+    combined = text_of(script)
+    for pattern, label in ((GORE, "gore"), (SHARP, "violencia gráfica"), (EPIC, "magia épica"),
                            (LEGENDS, "leyenda famosa"), (CREATORS, "otro creador")):
         if pattern.search(combined):
             failures.append(label)
