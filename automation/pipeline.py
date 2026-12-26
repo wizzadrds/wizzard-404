@@ -371,7 +371,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     production = {"storyboard": [], "roblox_tasks": ["Montar la tienda y grabar el plano fijo."],
                   "audio_notes": "Ambiente sin música con letra."} if dry else ask(client, production_prompt(script, winner, beat_sheet), False)
     try:
-        validate_production(production)
+        validate_production(production, expected_scenes=len(beat_sheet["scenes"]))
     except HardFail as exc:
         memory.artifact(run_id, "production_rejection", {"error": str(exc), "production": production})
         memory.finish(run_id, "rejected")
