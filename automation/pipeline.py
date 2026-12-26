@@ -253,6 +253,21 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
 Brief: {json.dumps(brief, ensure_ascii=False)}"""
         return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
+    def register_candidate(value: dict[str, Any], source: str) -> None:
+        value["created_by"] = source
+        validate_idea(value, brief, recent_families)
+        term_errors = check_terms(json.dumps(value, ensure_ascii=False), allowed_terms)
+        term_errors.extend(validate_title(value["title"], value, allowed_terms))
+        if term_errors:
+            raise HardFail("; ".join(sorted(set(term_errors))))
+        continuity_errors = continuity_check(value, previous_continuity)
+        if continuity_errors:
+            raise HardFail("; ".join(continuity_errors))
+        value["continuity"] = fingerprint(value)
+        value["score"] = score_idea(value)
+        ideas.append(value)
+        memory.idea(run_id, value, "candidate")
+
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs = [pool.submit(generate, index, source, instruction)
                 for index, (source, instruction) in enumerate(bundles.items(), start=1)]
@@ -262,21 +277,22 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
                 rejected.append({"source": source, "reason": "devolvió una lista, no una idea"})
                 continue
             try:
-                value["created_by"] = source
-                validate_idea(value, brief, recent_families)
-                term_errors = check_terms(json.dumps(value, ensure_ascii=False), allowed_terms)
-                term_errors.extend(validate_title(value["title"], value, allowed_terms))
-                if term_errors:
-                    raise HardFail("; ".join(sorted(set(term_errors))))
-                continuity_errors = continuity_check(value, previous_continuity)
-                if continuity_errors:
-                    raise HardFail("; ".join(continuity_errors))
-                value["continuity"] = fingerprint(value)
-                value["score"] = score_idea(value)
-                ideas.append(value)
-                memory.idea(run_id, value, "candidate")
+                register_candidate(value, source)
             except (HardFail, KeyError, TypeError) as exc:
-                rejected.append({"source": source, "reason": str(exc)})
+                if dry:
+                    rejected.append({"source": source, "reason": str(exc)})
+                    continue
+                try:
+                    repaired = ask(client, f"""Corrige esta idea y devuelve un único objeto JSON.
+El validador la rechazó por: {exc}
+El objeto debe ser el mecanismo de la regla, la regla debe mencionar el objeto y una acción concreta.
+No uses Robux, Bloxburg ni referencias ambiguas. Mantén la tienda del mapa fijo.
+IDEA ORIGINAL: {json.dumps(value, ensure_ascii=False)}""", False)
+                    if isinstance(repaired, list):
+                        raise HardFail("la reparación devolvió una lista")
+                    register_candidate(repaired, source)
+                except (HardFail, KeyError, TypeError) as repair_exc:
+                    rejected.append({"source": source, "reason": f"{exc}; reparación: {repair_exc}"})
 
     memory.artifact(run_id, "generator_rejections", rejected)
     memory.artifact(run_id, "valid_ideas", ideas)
