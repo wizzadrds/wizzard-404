@@ -225,7 +225,8 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
         return source, (dry_idea(index, brief) if dry else ask(client, prompt, False))
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [pool.submit(generate, index, source, instruction)\n                for index, (source, instruction) in enumerate(bundles.items(), start=1)]
+        jobs = [pool.submit(generate, index, source, instruction)
+                for index, (source, instruction) in enumerate(bundles.items(), start=1)]
         for job in as_completed(jobs):
             source, value = job.result()
             if isinstance(value, list):
