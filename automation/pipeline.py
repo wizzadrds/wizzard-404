@@ -24,6 +24,7 @@ from scoring import score_idea, select_winner
 from entities import build as build_entities
 from continuity import check as continuity_check, fingerprint
 from lexicon import check_terms, validate_title
+from guard import assert_complete
 from validators import HardFail, count_words, validate_beat_sheet, validate_idea, validate_script, validate_production
 from qa_deterministic import run_qa
 from versions import save_version
@@ -187,6 +188,15 @@ def dry_script(winner: dict[str, Any]) -> dict[str, Any]:
             "on_screen_text": ["NO LA MIRES"], "cta": "¿Tú habrías vuelto a mirar?"}
 
 
+def guard_prompt(script: dict[str, Any], winner: dict[str, Any], entities: list[dict[str, str]]) -> str:
+    return f"""Compara el guion con la idea y devuelve SOLO JSON. Debes incluir exactamente estos nueve checks:
+{{"checks":[{{"name":"logic","passed":true}},{{"name":"entities","passed":true}},{{"name":"title","passed":true}},{{"name":"terms","passed":true}},{{"name":"clarity","passed":true}},{{"name":"terror","passed":true}},{{"name":"retention","passed":true}},{{"name":"canon","passed":true}},{{"name":"visual","passed":true}}],"issues":[]}}
+Si algún check es false, añade issue con criterion, quote, severity y fix. No devuelvas issues=[] si hay un check false.
+IDEA: {json.dumps(winner, ensure_ascii=False)}
+ENTIDADES: {json.dumps(entities, ensure_ascii=False)}
+GUION: {json.dumps(script, ensure_ascii=False)}"""
+
+
 def critique_prompt(script: dict[str, Any], winner: dict[str, Any]) -> str:
     return f"""Devuelve un objeto JSON con esta forma exacta:
 {{"issues":[{{"id":"I1","severity":"blocking|minor","quote":"texto exacto","fix":"corrección concreta"}}]}}
@@ -302,6 +312,9 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
     script["word_count"] = count_words(script["script"])
+    guard_result = {"checks": [{"name": name, "passed": True} for name in ("logic", "entities", "title", "terms", "clarity", "terror", "retention", "canon", "visual")], "issues": []} if dry else ask(client, guard_prompt(script, winner, entities), False)
+    assert_complete(guard_result)
+    memory.artifact(run_id, "semantic_guard", guard_result)
     critique = {"issues": []} if dry else ask(client, critique_prompt(script, winner), False)
     if not isinstance(critique, dict) or not isinstance(critique.get("issues", []), list):
         critique = {"issues": [{"id": "FORMAT", "severity": "blocking", "quote": "",
