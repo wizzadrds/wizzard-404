@@ -262,7 +262,8 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
     version = save_version(winner["id"], script["script"], None, "draft")
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
-    script["word_count"] = count_words(script["script"])\n    critique = {"issues": []} if dry else ask(client, critique_prompt(script, winner), False)
+    script["word_count"] = count_words(script["script"])
+    critique = {"issues": []} if dry else ask(client, critique_prompt(script, winner), False)
     if not isinstance(critique, dict) or not isinstance(critique.get("issues", []), list):
         critique = {"issues": [{"id": "FORMAT", "severity": "blocking", "quote": "",
                                "fix": "La crítica no respetó el formato JSON"}]}
