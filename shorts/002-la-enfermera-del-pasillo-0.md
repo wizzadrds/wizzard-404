@@ -12,7 +12,7 @@ Pendiente de revisión humana.
 - **Objeto/mecanismo:** campana antigua de llamada.
 - **Monstruo:** La Enfermera del Pasillo 0.
 - **Duración:** 40 segundos.
-- **Voz:** Joan — Deep Mystery & Warm.
+- **Voz:** Brian — Social Media.
 - **Formato:** vertical 9:16.
 
 ## Regla
@@ -23,7 +23,7 @@ Si la campana de una habitación suena tres veces después de medianoche, no pul
 
 Wizzard pulsa la campana. El pasillo cambia y aparece una puerta marcada con el número 0, aunque ese número no existe en el hospital.
 
-## Guion para Joan
+## Guion para Brian
 
 En el hospital abandonado de mi pueblo, las enfermeras tenían una costumbre después de medianoche: nadie respondía a una campana de llamada.
 
@@ -63,3 +63,4 @@ El primer plano muestra la campana apagada. El último vuelve al mismo encuadre,
 
 - [Ficha del monstruo](./002-la-enfermera-del-pasillo-0/monster.json)
 - [Producción y storyboard](./002-la-enfermera-del-pasillo-0/production.md)
+- [Narración para Brian](./002-la-enfermera-del-pasillo-0/elevenlabs.md)
