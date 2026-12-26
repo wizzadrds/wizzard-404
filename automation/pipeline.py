@@ -100,10 +100,17 @@ class Memory:
         self.db.commit()
 
     def idea(self, run_id: str, payload: dict[str, Any], status: str) -> None:
-        self.db.execute("INSERT INTO ideas VALUES (?, ?, ?, ?, ?, ?)", (
-            payload.get("id", str(uuid.uuid4())), run_id,
-            payload.get("title", payload.get("premise", "")), payload.get("family"),
-            status, json.dumps(payload, ensure_ascii=False)))
+        idea_id = payload.get("id") or str(uuid.uuid4())
+        try:
+            self.db.execute("INSERT INTO ideas VALUES (?, ?, ?, ?, ?, ?)", (
+                idea_id, run_id, payload.get("title", payload.get("premise", "")),
+                payload.get("family"), status, json.dumps(payload, ensure_ascii=False)))
+        except sqlite3.IntegrityError:
+            idea_id = f"{idea_id}-{uuid.uuid4().hex[:8]}"
+            payload["id"] = idea_id
+            self.db.execute("INSERT INTO ideas VALUES (?, ?, ?, ?, ?, ?)", (
+                idea_id, run_id, payload.get("title", payload.get("premise", "")),
+                payload.get("family"), status, json.dumps(payload, ensure_ascii=False)))
         self.db.commit()
 
     def artifact(self, run_id: str, stage: str, payload: Any) -> None:
@@ -134,7 +141,7 @@ def ask(client: LLMClient | None, prompt: str, dry: bool) -> Any:
 def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
     objects = ["cesta de mimbre", "reloj de pared", "llave oxidada", "tinaco", "perro callejero"]
     return {
-        "id": f"dry-{index}", "title": f"La regla de la {objects[index - 1]}",
+        "id": f"dry-{index}-{uuid.uuid4().hex[:8]}", "title": f"La regla de la {objects[index - 1]}",
         "object": objects[index - 1], "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
         "rule": "Si dejas el objeto mirando a la puerta, no vuelvas a mirarlo hasta salir de la tienda",
         "monster": {"name": f"El Vigía {index}", "behavior": "aparece solo en el reflejo", "voice_line": None},
