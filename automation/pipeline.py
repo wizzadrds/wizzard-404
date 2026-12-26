@@ -162,16 +162,14 @@ def fixed_beat_sheet(winner: dict[str, Any]) -> dict[str, Any]:
     clue = winner["visual_clue"]
     consequence = winner["consequence"]
     scenes = [
-        (0, 3, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "", "¿Qué ocurre?"),
-        (3, 12, "Costumbre y regla", False, f"Se muestra la costumbre y la regla: {rule}", "", "Regla del pueblo"),
-        (12, 20, "Pista fugaz", True, clue, "", "NO LO HAGAS"),
-        (20, 30, "Ruptura", False, f"El avatar rompe la regla colocando la moneda sobre {obj}.", "", "Demasiado tarde"),
-        (30, 37, "Consecuencia sugerida", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", "", ""),
-        (37, 40, "Loop y CTA", False, "Mismo encuadre del inicio, pero el objeto ha cambiado de posición.", "", "¿Lo harías?"),
+        (0, 5, "Hook", True, f"El avatar entra en la tienda; aparece {obj}.", "", "¿Qué ocurre?"),
+        (5, 15, "Costumbre y regla", False, f"Se muestra la costumbre y la regla: {rule}", "", "Regla del pueblo"),
+        (15, 28, "Ruptura y pista", True, f"{clue} El avatar rompe la regla.", "", "NO LO HAGAS"),
+        (28, 40, "Consecuencia y loop", False, f"{monster} aparece sin mostrar la cara completa: {consequence}", "", "¿Lo harías?"),
     ]
     return {"duration_seconds": 40, "scenes": [
         {"start": start, "end": end, "name": name, "clue": has_clue,
-         "visual": visual, "voiceover": "", "sound": "ambiente de tensión",
+         "visual": visual, "voiceover": voiceover, "sound": "ambiente de tensión",
          "text": text}
         for start, end, name, has_clue, visual, voiceover, text in scenes
     ]}
@@ -278,6 +276,8 @@ Brief: {json.dumps(brief, ensure_ascii=False)}"""
 
     winner = select_winner(ideas)
     memory.artifact(run_id, "winner", winner)
+    entities = build_entities(winner)
+    memory.artifact(run_id, "entities", entities)
     beat_sheet = fixed_beat_sheet(winner)
     validate_beat_sheet(beat_sheet)
     memory.artifact(run_id, "beat_sheet", beat_sheet)
@@ -297,12 +297,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
         try:
             validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
         except HardFail:
-            if count_words(script.get("script", "")) < 95:
-                script["script"] += " La puerta seguía abierta y nadie más parecía notarlo."
-                script["word_count"] = count_words(script["script"])
-                validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
-            else:
-                raise
+            raise
     version = save_version(winner["id"], script["script"], None, "draft")
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
@@ -355,7 +350,7 @@ GUION ANTERIOR: {json.dumps(script, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "qa", qa)
     memory.finish(run_id, "ready_for_human")
     result = {"run_id": run_id, "status": "ready_for_human", "brief": brief,
-              "winner": winner, "beat_sheet": beat_sheet, "script": script,
+              "winner": winner, "entities": entities, "beat_sheet": beat_sheet, "script": script,
               "critique": critique, "production": production, "qa": qa,
               "rejected_generators": rejected}
     (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
