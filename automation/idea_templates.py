@@ -14,7 +14,7 @@ TEMPLATES: list[dict[str, Any]] = [
         "object": "un plato de comida",
         "object_role": "mechanism",
         "custom": "en el pueblo nadie alimenta al perro callejero usando un plato",
-        "rule": "Si quieres alimentar al perro callejero, debes hacerlo con la mano y nunca decir tu nombre",
+        "rule": "Si colocas comida en el plato para alimentar al perro callejero, la sombra entra en tu casa; si usas la mano, nunca digas tu nombre",
         "monster": {"name": "El Perro sin Sombra", "behavior": "imita la voz del protagonista después de probar la comida", "voice_line": None},
         "location": "la puerta de una casa del pueblo",
         "era": "actual",
