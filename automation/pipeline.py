@@ -308,7 +308,7 @@ No introduzcas otros monstruos, objetos, reglas ni localizaciones. Usa un títul
 IDEA: {json.dumps(winner, ensure_ascii=False)}
 DISEÑO VISUAL: {json.dumps(monster_design, ensure_ascii=False)}
 El guion debe mencionar el movimiento distintivo del diseño sin añadir violencia.
-""", False)
+""", False))
     try:
         validate_script(script, winner, [idea["monster"]["name"] for idea in ideas])
         validate_script_uses_design(script, monster_design)
