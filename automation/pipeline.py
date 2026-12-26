@@ -262,9 +262,14 @@ IDEA: {json.dumps(winner, ensure_ascii=False)}""", False)
     memory.artifact(run_id, "script_v1", {"version": version, **script})
 
     critique = {"issues": []} if dry else ask(client, critique_prompt(script), False)
+    if not isinstance(critique, dict) or not isinstance(critique.get("issues", []), list):
+        critique = {"issues": [{"id": "FORMAT", "severity": "blocking", "quote": "",
+                               "fix": "La crítica no respetó el formato JSON"}]}
     memory.artifact(run_id, "critique_v1", critique)
     rewrite = {"fixes": [], "script": script} if dry else ask(client, rewrite_prompt(script, critique, winner), False)
-    rewritten = rewrite.get("script", {}) if isinstance(rewrite, dict) else {}
+    if not isinstance(rewrite, dict):
+        rewrite = {"fixes": [], "script": {}}
+    rewritten = rewrite.get("script", {})
     if not rewritten:
         rewritten = script
     try:
