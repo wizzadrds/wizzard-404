@@ -112,7 +112,12 @@ def parse_json(text: str) -> Any:
     start = min([x for x in (text.find("{"), text.find("[")) if x >= 0], default=-1)
     if start < 0:
         raise ValueError("El agente no devolvió JSON")
-    return json.loads(text[start:])
+    # Gemini puede envolver el JSON en Markdown o añadir una explicación
+    # después. raw_decode lee exactamente el primer valor completo y evita
+    # el error "Extra data" sin aceptar JSON truncado.
+    decoder = json.JSONDecoder()
+    value, _end = decoder.raw_decode(text[start:].lstrip())
+    return value
 
 
 def ask(client: LLMClient | None, prompt: str, dry: bool) -> Any:
