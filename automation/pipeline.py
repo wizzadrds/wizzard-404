@@ -21,6 +21,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from scoring import score_idea, select_winner
+from entities import build as build_entities
+from continuity import check as continuity_check, fingerprint
+from lexicon import check_terms, validate_title
 from validators import HardFail, count_words, validate_beat_sheet, validate_idea, validate_script, validate_production
 from qa_deterministic import run_qa
 from versions import save_version
@@ -142,7 +145,7 @@ def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
     objects = ["cesta de mimbre", "reloj de pared", "llave oxidada", "tinaco", "perro callejero"]
     return {
         "id": f"dry-{index}-{uuid.uuid4().hex[:8]}", "title": f"La regla de la {objects[index - 1]}",
-        "object": objects[index - 1], "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
+        "object": objects[index - 1], "object_role": "mechanism", "custom": "en mi pueblo nadie deja el objeto mirando a la puerta",
         "rule": "Si dejas el objeto mirando a la puerta, no vuelvas a mirarlo hasta salir de la tienda",
         "monster": {"name": f"El Vigía {index}", "behavior": "aparece solo en el reflejo", "voice_line": None},
         "location": brief.get("required_location", "la tienda del mapa fijo"),
@@ -233,7 +236,7 @@ def run_pipeline(brief: dict[str, Any], client: LLMClient | None, dry: bool) -> 
 
     def generate(index: int, source: str, instruction: str) -> tuple[str, Any]:
         prompt = f"""Devuelve EXACTAMENTE UN objeto JSON, nunca una lista:
-{{"id":"...","title":"...","object":"un solo objeto","custom":"...","rule":"una sola regla condicional",
+{{"id":"...","title":"...","object":"un solo objeto","object_role":"mechanism","custom":"...","rule":"una sola regla condicional",
 "monster":{{"name":"...","behavior":"...","voice_line":null}},"location":"{brief.get('required_location','la tienda del mapa fijo')}",
 "visual_clue":"...","consequence":"...","family":"...","production_note":"..."}}
 {instruction}
