@@ -8,17 +8,6 @@
   "word_budget": 100,
   "max_production_hours": 3,
   "goal": "crear un Short cinematográfico de terror con una pista visual, un giro y comentarios verificables",
-  "allowed_locations": [
-    "casa del pueblo",
-    "plaza con reloj parado",
-    "tienda del mapa fijo",
-    "cementerio",
-    "hospital abandonado",
-    "callejón del tinaco",
-    "escuela vacía",
-    "carretera del pueblo",
-    "estación vieja"
-  ],
   "eras": [
     "actual",
     "años 80",
@@ -39,5 +28,16 @@
     "cuenta",
     "suspender",
     "expulsar"
+  ],
+  "location_examples": [
+    "casa del pueblo",
+    "plaza con reloj parado",
+    "tienda del mapa fijo",
+    "cementerio",
+    "hospital abandonado",
+    "callejón del tinaco",
+    "escuela vacía",
+    "carretera del pueblo",
+    "estación vieja"
   ]
 }
