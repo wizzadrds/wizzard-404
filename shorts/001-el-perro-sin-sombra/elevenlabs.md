@@ -9,6 +9,10 @@
 - **Dirección:** entusiasmo contenido al principio; tensión creciente y remate inquietante.
 - **Nota:** Generar primero sin etiquetas personalizadas. Usar puntuación, frases cortas y saltos de línea para controlar el ritmo.
 
+## Audio generado
+
+- [Escuchar o descargar narración de Brian](./audio/narration-brian-social-media.mp3)
+
 ## Texto listo para pegar
 
 En mi pueblo hay una regla sobre los perros sin sombra: ¡nunca les pongas comida en un plato!
