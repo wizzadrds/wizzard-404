@@ -159,6 +159,7 @@ def dry_idea(index: int, brief: dict[str, Any]) -> dict[str, Any]:
 
 def fixed_beat_sheet(winner: dict[str, Any], design: dict[str, Any]) -> dict[str, Any]:
     obj = winner["object"]
+    location = winner["location"]
     rule = winner["rule"]
     monster = winner["monster"]["name"]
     clue = winner["visual_clue"]
@@ -166,7 +167,7 @@ def fixed_beat_sheet(winner: dict[str, Any], design: dict[str, Any]) -> dict[str
     signature = design["signature_movement"]
     parts = ", ".join(part["name"] for part in design["body_parts"][:2])
     scenes = [
-        (0, 5, "Hook", True, f"El avatar entra en {winner["location"]}; aparece {obj}.", "", "¿Qué ocurre?"),
+        (0, 5, "Hook", True, f"El avatar entra en {location}; aparece {obj}.", "", "¿Qué ocurre?"),
         (5, 15, "Costumbre y regla", False, f"Se muestra la costumbre. Regla resumida: {rule.split(",")[0]}.", "", "Regla del pueblo"),
         (15, 28, "Ruptura y pista", True, f"{clue} El avatar rompe la regla; se mueve {signature}.", "", "NO LO HAGAS"),
         (28, 40, "Consecuencia y loop", False, f"{monster} revela {parts}; {signature}. Consecuencia: {consequence}", "", "¿Lo harías?"),
