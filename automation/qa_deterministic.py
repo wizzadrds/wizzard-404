@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from typing import Any
-from .validators import HardFail, count_words, norm, text_of, GORE, EPIC, LEGENDS, CREATORS, SHARP
+try:\n    from .validators import HardFail, count_words, norm, text_of, GORE, EPIC, LEGENDS, CREATORS, SHARP\nexcept ImportError:\n    from validators import HardFail, count_words, norm, text_of, GORE, EPIC, LEGENDS, CREATORS, SHARP
 
 
 def run_qa(script: dict[str, Any], beat_sheet: dict[str, Any], winner: dict[str, Any], brief: dict[str, Any]) -> dict[str, Any]:
