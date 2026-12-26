@@ -49,7 +49,7 @@ def assert_single(label: str, value: str) -> None:
 def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: list[str] | None = None) -> None:
     if not isinstance(idea, dict):
         raise HardFail("la idea no es un objeto JSON")
-    required = ("id", "title", "object", "custom", "rule", "monster", "location", "consequence", "family")
+    required = ("id", "title", "object", "object_role", "custom", "rule", "monster", "location", "consequence", "family")
     missing = [key for key in required if not idea.get(key)]
     if missing:
         raise HardFail(f"faltan campos: {', '.join(missing)}")
@@ -62,6 +62,8 @@ def validate_idea(idea: dict[str, Any], brief: dict[str, Any], recent_families: 
     required_location = norm(brief.get("required_location", ""))
     if required_location and required_location not in norm(idea["location"]):
         raise HardFail("la localización no coincide con el brief")
+    if idea.get("object_role") != "mechanism":
+        raise HardFail("el objeto es decorativo; debe ser el mecanismo de la regla")
     if not CONDITION.search(norm(idea["rule"])):
         raise HardFail("la regla no contiene una condición rompible")
     if len(str(idea["consequence"])) < 15:
