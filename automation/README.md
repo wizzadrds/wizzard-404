@@ -8,18 +8,21 @@ Este MVP ejecuta el pipeline de Shorts y guarda la memoria en SQLite.
 python automation/pipeline.py --brief automation/brief.example.json --dry-run
 ```
 
-## Opción recomendada: Venice API
+## Opción recomendada: Gemini API
 
-Venice usa una API compatible con OpenAI. Tiene un nivel gratuito con límites, por lo que no se debe asumir que es ilimitado.
+Gemini ofrece un endpoint compatible con OpenAI. Google AI Studio permite crear una clave y el nivel gratuito tiene límites de cuota.
 
 Configura la clave sin escribirla en GitHub:
 
 ```bash
-export VENICE_API_KEY="tu_clave_local"
-export LLM_BASE_URL="https://api.venice.ai/api/v1"
-export LLM_MODEL="default"
-python automation/pipeline.py --brief automation/brief.example.json
+set GEMINI_API_KEY=tu_clave_local
+set LLM_API_KEY=%GEMINI_API_KEY%
+set LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+set LLM_MODEL=gemini-2.5-flash
+python automation\\pipeline.py --brief automation\\brief.example.json
 ```
+
+En PowerShell usa `$env:...` en lugar de `set`.
 
 ## Alternativa local gratuita: Ollama
 
