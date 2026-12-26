@@ -9,7 +9,7 @@ import re
 import unicodedata
 from typing import Any
 
-GORE = re.compile(r"\b(sangre|gore|herida|víscera|viscera|tripas|desmembr)\b", re.I)
+GORE = re.compile(r"\b(sangre|gore|herida|víscera|viscera|tripas|desmembr|piel|dedos|arranca|mutil)\b", re.I)
 EPIC = re.compile(r"\b(magia|hechizo|portal dimensional|dios|titán|titan|dragón|dragon|profecía|profecia)\b", re.I)
 LEGENDS = re.compile(r"\b(llorona|chupacabra|duende|sombrerón|sombreron|sirena|basilisco)\b", re.I)
 CREATORS = re.compile(r"\b(gelo|hello|gneff|jelo|custerk)\b", re.I)
